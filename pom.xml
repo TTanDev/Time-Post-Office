@@ -14,7 +14,7 @@
 
     <groupId>com.unseenletter</groupId>
     <artifactId>unseen-letter</artifactId>
-    <version>1.0.0</version>
+    <version>2.0.0</version>
 
     <name>Unseen Letter</name>
     <description>Unseen Letter - Time Post Office</description>

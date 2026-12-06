@@ -1,0 +1,50 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: unseen-letter-mysql
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_db_password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-unseen_letter}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-change_me_db_password}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: unseen-letter:2.0.0
+    container_name: unseen-letter-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${SERVER_PORT:-8080}:${SERVER_PORT:-8080}"
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      JASYPT_PASSWORD: ${JASYPT_PASSWORD:-}
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-unseen_letter}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_db_password}
+      JAVA_OPTS: ${JAVA_OPTS:-}
+    volumes:
+      - ./config:/app/config:ro
+      - ./static/pages:/app/pages:ro
+      - ./logs:/app/logs
+
+volumes:
+  mysql_data:

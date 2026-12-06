@@ -2,7 +2,8 @@
 
 > 一座写给未来的「时光邮局」：以信笺写下此刻的心事，附上一张照片，约定未来的某一天，由系统准时投递至收件人的邮箱。
 
-[![Version](https://img.shields.io/badge/version-1.0.0-8B2E26.svg)](#)
+[![Version](https://img.shields.io/badge/version-2.0.0-8B2E26.svg)](#)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](#)
 [![Java](https://img.shields.io/badge/Java-17+-2C3E50.svg)](#)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-3D6B4F.svg)](#)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -12,7 +13,7 @@
 ## 核心特性
 
 ### 寄信与查信体验
-- **旧日信笺一体化 SPA**：首页大厅、提笔写信、凭证查信三页合一，零构建依赖（Vue 3 CDN/本地静态引入），支持深浅纸面切换、全屏沉浸写作与平滑自定义光标。
+- **旧日信笺一体化 SPA**：首页大厅、提笔写信、凭证查信三页合一，零构建依赖（Vue 3 本地静态引入），支持深浅纸面切换、全屏沉浸写作与平滑自定义光标。
 - **定时投递引擎**：自定义未来投递时间（最小等待间隔可在后台动态配置），后台 30 秒级调度器幂等投递，并向寄件人发送送达回执。
 - **凭证码追踪**：提交后生成唯一凭证码（如 `LETTER-XXXXXXXX`），支持在查信页通过图形验证追踪信件全生命周期（待审核 → 时光库保管 → 已投递 / 复核 / 拦截）。
 - **图片直传 OSS**：前端向服务端申请单次唯一 `objectKey` + `x-oss-forbid-overwrite=true` 防覆盖签名直传阿里云 OSS，杜绝审核通过后被恶意替换。
@@ -33,9 +34,10 @@
 
 | 层级 | 技术选型 |
 | :--- | :--- |
+| **运行与部署** | Docker、Docker Compose（多阶段构建 + Alpine JRE 17） |
 | **后端框架** | Java 17、Spring Boot 3.2.5、MyBatis-Plus 3.5.6 |
 | **数据与缓存** | MySQL 8.0+、Caffeine 本地缓存 |
-| **前端界面** | 原生 HTML / CSS / JS + Vue 3（无打包构建步骤，开箱即部署） |
+| **前端界面** | 原生 HTML / CSS / JS + Vue 3（静态目录挂载，修改即生效） |
 | **云服务集成** | 阿里云 OSS（对象存储）、阿里云 VIAPI（文本/图片审核）、阿里云验证码 2.0、SMTP 邮件推送（兼容阿里云 DirectMail 及任意 SSL SMTP） |
 | **配置加密** | Jasypt Spring Boot Starter 3.0.5（支持 `ENC(...)` 密文配置） |
 
@@ -45,8 +47,11 @@
 
 ```text
 .
+├── Dockerfile                    # 多阶段镜像构建（Maven 构建 + JRE 17 Alpine 运行时）
+├── docker-compose.yml            # Docker Compose 一键编排（app + mysql:8.0）
+├── .env.example                  # 容器环境变量模板
 ├── config/
-│   └── application.example.yml   # 生产环境外部配置模板（复制为 config/application.yml 使用）
+│   └── application.example.yml   # 外部配置模板（复制为 config/application.yml 后挂载进容器）
 ├── src/main/
 │   ├── java/com/unseenletter/
 │   │   ├── config/               # 门禁 Filter、CORS、限流、调度线程池、全局异常处理、WebMvc
@@ -60,74 +65,69 @@
 │       ├── application.yml       # 默认配置（支持全环境变量覆盖）
 │       ├── logback-spring.xml    # 日志滚动配置
 │       └── templates/mail/       # 7 套 HTML 邮件模板
-├── static/pages/                 # 前端静态页面与资源（index/admin/verify/404/js）
-├── pom.xml                       # Maven 构建配置（v1.0.0）
-├── schema.sql                    # MySQL 建表与默认配置初始化脚本
-├── start.sh                      # Linux systemd 一键部署与启动脚本
+├── static/pages/                 # 前端静态页面与资源（挂载至容器 /app/pages）
+├── pom.xml                       # Maven 构建配置（v2.0.0）
+├── schema.sql                    # MySQL 建表与默认配置初始化脚本（首次启动自动导入）
 └── LICENSE                       # MIT 开源协议
 ```
 
 ---
 
-## 快速开始
+## 快速开始（Docker）
 
 ### 1. 环境要求
-- JDK 17+
-- Maven 3.8+
-- MySQL 8.0+
+- Docker 24+ 与 Docker Compose v2+
 - 已开通的云服务账号：SMTP 发信邮箱、阿里云 OSS Bucket、阿里云 VIAPI 内容安全、阿里云验证码 2.0
 
-### 2. 初始化数据库
+### 2. 准备配置文件与环境变量
 
 ```bash
-mysql -u root -p < schema.sql
-```
+# 1. 复制环境变量模板并修改端口、数据库密码与 Jasypt 密钥
+cp .env.example .env
 
-### 3. 准备配置文件
-
-复制生产配置模板并填入真实参数：
-
-```bash
+# 2. 复制应用配置模板并填入真实云服务与站点参数
 cp config/application.example.yml config/application.yml
 ```
 
-> `config/application.yml` 已在 `.gitignore` 中忽略，请勿提交到版本库。所有敏感配置项也支持通过环境变量或 Jasypt `ENC(...)` 密文注入。
+> `.env` 与 `config/application.yml` 均已在 `.gitignore` 中忽略，请勿提交到版本库。敏感项支持通过 Jasypt `ENC(...)` 密文注入。
 
-### 4. 编译打包
-
-```bash
-mvn clean package -DskipTests
-```
-
-构建完成后将在 `target/` 目录生成 `unseen-letter-1.0.0.jar`。
-
-### 5. 本地或服务器启动
-
-**方式一：直接运行 JAR**
+### 3. 一键构建并启动
 
 ```bash
-java -jar target/unseen-letter-1.0.0.jar \
-  --spring.config.additional-location=optional:file:./config/ \
-  --app.pages-dir=./static/pages/ \
-  --app.log-dir=./Log
+docker compose up -d --build
 ```
 
-**方式二：Linux 生产环境（systemd 托管）**
+首次启动会自动完成：
+1. 拉起 `mysql:8.0` 并自动执行 `schema.sql` 初始化库表与默认参数；
+2. 通过多阶段 `Dockerfile` 编译并构建应用镜像；
+3. 挂载 `./config`、`./static/pages`、`./logs` 启动应用容器。
 
-将 `target/unseen-letter-1.0.0.jar`、`start.sh`、`config/application.yml` 与 `static/pages/`（重命名为 `pages/`）上传至服务器同一部署目录（如 `/www/unseen_letter/`），然后执行：
+### 4. 验证与日常运维
 
 ```bash
-chmod +x start.sh
-sudo JASYPT_PASSWORD="your_jasypt_password" SERVER_PORT=18080 ./start.sh
+# 查看容器状态（等待 app 变为 healthy）
+docker compose ps
+
+# 查看实时日志
+docker compose logs -f app
+
+# 健康检查
+curl http://127.0.0.1:8080/healthz
+
+# 修改 config/application.yml 后重启生效（无需重新构建镜像）
+docker compose restart app
+
+# 更新代码后重建并滚动重启
+docker compose up -d --build app
 ```
 
-脚本会自动完成 swap 检查、systemd 服务注册、环境变量权限收敛（`chmod 600`）与 `/healthz` 健康探活。后续更新 JAR 或修改 `config/application.yml` 后，执行 `sudo systemctl restart unseen-letter` 即可生效。
+> 前端静态页面通过 `./static/pages:/app/pages:ro` 挂载进容器，修改 HTML/JS 后直接生效，无需重建镜像或重启容器。
 
 ---
 
 ## 关键配置说明
 
-所有配置项均可在 `config/application.yml` 或对应环境变量中设置（优先级：`命令行参数 > config/application.yml > 环境变量 > JAR 内默认值`）：
+所有配置项均可在 `config/application.yml` 或环境变量中设置（优先级：`命令行参数 > config/application.yml > 环境变量 > 镜像内默认值`）：
 
 | 配置路径 | 环境变量 | 说明 |
 | :--- | :--- | :--- |
@@ -135,7 +135,7 @@ sudo JASYPT_PASSWORD="your_jasypt_password" SERVER_PORT=18080 ./start.sh
 | `site.domain` | `SITE_DOMAIN` | 站点域名（不含协议，用于邮件链接与后台跳转） |
 | `site.icp` / `site.psn` | `SITE_ICP` / `SITE_PSN` | 可选：ICP 备案号与公安联网备案号，留空则页脚不展示 |
 | `cors.allowed-origins` | `CORS_ALLOWED_ORIGINS` | 允许跨域的来源域名（多个用逗号分隔） |
-| `spring.datasource.*` | `DB_URL` / `DB_USER` / `DB_PASSWORD` | MySQL 连接信息 |
+| `spring.datasource.*` | `DB_URL` / `DB_USER` / `DB_PASSWORD` | MySQL 连接信息（默认连接 Compose 内 `mysql` 服务） |
 | `spring.mail.*` & `mail.from` | `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` | SSL SMTP 发信服务配置 |
 | `aliyun.oss.*` | `OSS_ENDPOINT` / `OSS_BUCKET_NAME` / `OSS_UPLOAD_ENDPOINT` / `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` | 阿里云 OSS 对象存储配置 |
 | `aliyun.viapi.*` | `VIAPI_ENDPOINT` / `VIAPI_REGION_ID` / `VIAPI_ACCESS_KEY_ID` / `VIAPI_ACCESS_KEY_SECRET` | 阿里云视觉智能内容审核配置 |
@@ -166,13 +166,13 @@ java -cp jasypt-1.9.3.jar org.jasypt.intf.cli.JasyptPBEStringEncryptionCLI \
 2. 打开站点 **查信页（`/query`）**，在凭证码输入框中输入 `admin.key` 并通过图形验证。
 3. 首次登录成功后，系统会签发 HttpOnly Cookie 与短期会话令牌并跳转至 `/admin`。
 4. 建议立即前往后台 **安全配置** 绑定 TOTP 身份验证器或 Passkey 通行密钥，并生成离线保存 **一次性恢复码**。
-5. 若不慎丢失所有 MFA 设备，可在服务器配置中临时设置 `admin.mfa.enabled: false` 并重启服务以应急恢复。
+5. 若不慎丢失所有 MFA 设备，可在 `config/application.yml` 中临时设置 `admin.mfa.enabled: false` 并执行 `docker compose restart app` 应急恢复。
 
 ---
 
 ## Nginx 反向代理参考
 
-生产环境建议通过 Nginx 终止 HTTPS 并将流量反向代理至后端端口（例如 `127.0.0.1:18080`）：
+生产环境建议通过 Nginx 终止 HTTPS 并将流量反向代理至容器端口（例如 `127.0.0.1:8080`）：
 
 ```nginx
 server {
@@ -183,7 +183,7 @@ server {
     ssl_certificate_key /path/to/privkey.pem;
 
     location / {
-        proxy_pass http://127.0.0.1:18080;
+        proxy_pass http://127.0.0.1:8080;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -192,7 +192,22 @@ server {
 }
 ```
 
-> 后端 `IpUtil` 仅在连接来自本机或内网反代时采信 `X-Forwarded-For` / `X-Real-IP`，请勿将后端端口直接暴露到公网。
+> 后端 `IpUtil` 仅在连接来自本机或内网反代（含 Docker 内网网段）时采信 `X-Forwarded-For` / `X-Real-IP`，请勿将应用端口直接暴露到公网。
+
+---
+
+## 更新日志（Changelog）
+
+### v2.0.0（2026-12-06）
+- **全面 Docker 容器化**：新增多阶段构建 `Dockerfile`（Maven 3.9 + Alpine JRE 17 非 root 运行时）、`docker-compose.yml`（一键编排 `app` + `mysql:8.0`）与 `.env.example`，实现开箱即用的一键部署。
+- **移除单机脚本部署**：彻底移除旧版裸机 `start.sh` 启动脚本与单 JAR 手动启动方式，统一为纯容器化部署架构。
+- **数据库自动初始化**：MySQL 容器首次启动自动挂载并执行 `schema.sql` 完成建库、建表与默认配置写入。
+- **外部挂载与健康检查**：统一通过 `/app/config`、`/app/pages`、`/app/logs` 挂载配置、前端页面与日志目录，内置基于 `/healthz` 的容器 `HEALTHCHECK`。
+
+### v1.0.0（2026-12-06）
+- **首个开源稳定版发布**：推出「旧日信笺」一体化 Vue 3 SPA（首页 / 写信 / 查信三页合一、深浅纸面切换、平滑自定义光标）。
+- **完整时光邮局链路**：支持定时投递调度、凭证码全生命周期追踪、OSS 单次唯一 Key 防覆盖直传、孤儿图片清单自动回收。
+- **内容安全与后台治理**：本地敏感词库 + 阿里云 VIAPI 文本/图片异步审核队列 + 人工二审；统一 404 隐蔽门禁与 TOTP / WebAuthn（Passkey）/ 一次性恢复码双因素认证；系统参数动态生效与全配置外置化。
 
 ---
 

@@ -13,7 +13,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     private final AdminInterceptor adminInterceptor;
 
-    /** 前端页面目录，由 application.yml 的 app.pages-dir 提供（start.sh 按部署目录传入） */
+    /** 前端页面目录，由 application.yml 或容器启动参数 app.pages-dir 提供 */
     @Value("${app.pages-dir}")
     private String pagesDir;
 

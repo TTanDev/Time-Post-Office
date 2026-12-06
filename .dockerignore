@@ -1,0 +1,14 @@
+.git
+.gitignore
+.DS_Store
+target/
+Log/
+logs/
+*.log
+*.tmp
+*.pid
+*.bak*
+config/application.yml
+.env
+README.md
+LICENSE
