@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-stationery="1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>未见之信 | Unseen Letter</title>
+<meta name="keywords" content="时间邮局,写信给未来,时光信笺,未见之信,未来信件,定时邮件">
+<meta name="description" content="未见之信是一个时间邮局，您可以撰写信件并指定未来时间发送到目标邮箱。封存此刻的情感，跨越时光传递温暖。">
+<link rel="icon" href="/favicon.ico">
+<script src="/theme.js"></script>
+<script src="/vue.global.prod.min.js"></script>
+<script src="/ct4.js"></script>
+<script src="/smooth-caret.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f2ea;
+  --paper:#fcfbf8;
+  --paper-pure:#fffdf9;
+  --paper-soft:#f2ece0;
+  --ink:#1e1b18;
+  --ink-inv:#faf6ee;
+  --sub:#6d655c;
+  --muted:#9e9589;
+  --line:#e4dcce;
+  --line-strong:#cfc4b1;
+  --wax:#9b3d33;
+  --wax-hover:#833128;
+  --wax-ring:#c97369;
+  --gold:#b08d57;
+  --sage:#3b6e5c;
+  --sage-bg:#ebf3ef;
+  --sage-border:#bdd8cb;
+  --amber:#a1621d;
+  --amber-bg:#f7efe2;
+  --amber-border:#e2cba5;
+  --danger:#a6342c;
+  --danger-bg:#f8eceb;
+  --danger-border:#e2beb9;
+  --input-bg:#f6f2ea;
+  --slip-input:#fcfbf8;
+  --modal-bg:#fcfbf8;
+  --env-body:#f1e8d8;
+  --env-flap:#e6dac3;
+  --env-stroke:#2b2520;
+  --env-fold:#d5c8b2;
+  --lt-sheet:#fcfbf8;
+  --lt-paper-line:#e4dcce;
+  --lt-paper-rule:#eae2d4;
+  --shadow:0 22px 46px rgba(30,27,24,.065);
+  --shadow-sm:0 8px 24px rgba(30,27,24,.05);
+  --shadow-lg:0 26px 60px rgba(30,27,24,.16);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
+  --font-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#141210;
+  --paper:#1c1a17;
+  --paper-pure:#181613;
+  --paper-soft:#24211d;
+  --ink:#f4ece1;
+  --ink-inv:#141210;
+  --sub:#b5aa9c;
+  --muted:#7d7469;
+  --line:#2e2a24;
+  --line-strong:#3f3930;
+  --wax:#b84a3e;
+  --wax-hover:#c8584b;
+  --wax-ring:#df857b;
+  --gold:#c8a46b;
+  --sage:#58a689;
+  --sage-bg:#172620;
+  --sage-border:#2b4b3f;
+  --amber:#d99a52;
+  --amber-bg:#2a2217;
+  --amber-border:#4c3b24;
+  --danger:#e06c64;
+  --danger-bg:#2c1a19;
+  --danger-border:#532e2c;
+  --input-bg:#141210;
+  --slip-input:#1c1a17;
+  --modal-bg:#1e1c18;
+  --env-body:#28241f;
+  --env-flap:#322d26;
+  --env-stroke:rgba(216,206,191,.72);
+  --env-fold:#453e35;
+  --lt-sheet:#1c1a17;
+  --lt-paper-line:#3f3930;
+  --lt-paper-rule:#38332b;
+  --shadow:0 24px 56px rgba(0,0,0,.38);
+  --shadow-sm:0 10px 28px rgba(0,0,0,.28);
+  --shadow-lg:0 28px 64px rgba(0,0,0,.55);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
+html,body{overflow-x:hidden;min-height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--font-sans);-webkit-font-smoothing:antialiased;
+  transition:background .45s ease,color .35s ease;
+}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+[v-cloak]{display:none}
+@keyframes sc-blink-anim{50%{opacity:0}}
+
+.paper-grain{
+  position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.026;
+  background-image:radial-gradient(var(--ink) .55px,transparent .55px);
+  background-size:18px 18px;
+}
+.page-shell{
+  position:relative;z-index:1;
+  min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;
+}
+
+/* ===== Header ===== */
+.tpo-header{
+  position:sticky;top:0;z-index:30;
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  transition:background .45s ease,border-color .45s ease,opacity .3s ease;
+}
+.tpo-header-desktop{
+  max-width:1360px;margin:0 auto;padding:20px 56px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.tpo-header-mobile{display:none}
+.tpo-brand{display:flex;align-items:center;gap:14px}
+.tpo-seal{
+  width:28px;height:28px;border-radius:999px;flex-shrink:0;
+  background:var(--wax);color:#faf6ee;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-serif);font-size:13px;font-weight:500;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+  transition:background .35s ease,transform .3s ease;
+}
+.tpo-brand:hover .tpo-seal{transform:rotate(-6deg) scale(1.04)}
+.tpo-brand-title{font-family:var(--font-serif);font-size:18px;font-weight:500;letter-spacing:.14em;line-height:1.2}
+.tpo-brand-sub{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--muted);margin-top:2px}
+.tpo-nav{display:flex;align-items:center;gap:34px}
+.tpo-nav-link{position:relative;font-size:14px;letter-spacing:.06em;color:var(--sub);padding:4px 0;transition:color .25s ease}
+.tpo-nav-link:hover,.tpo-nav-link.active{color:var(--ink)}
+.tpo-nav-link.active{font-weight:500}
+.tpo-nav-link.active::after{
+  content:"";position:absolute;left:50%;bottom:-3px;width:20px;height:1.5px;
+  background:var(--wax);transform:translateX(-50%);
+}
+.tpo-theme-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 14px;border-radius:999px;
+  border:1px solid var(--line-strong);background:var(--paper);color:var(--sub);
+  font-size:12px;letter-spacing:.04em;
+  transition:background .3s ease,border-color .3s ease,color .25s ease,transform .2s ease;
+}
+.tpo-theme-btn:hover{color:var(--ink);border-color:var(--sub);transform:translateY(-1px)}
+.tpo-theme-btn:active{transform:scale(.97)}
+.tpo-theme-icon{position:relative;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center}
+.tpo-theme-icon svg{position:absolute;width:15px;height:15px;stroke:currentColor;transition:opacity .3s ease,transform .4s var(--ease)}
+.tpo-theme-icon .sun{opacity:1;transform:rotate(0deg) scale(1)}
+.tpo-theme-icon .moon{opacity:0;transform:rotate(-70deg) scale(.45);color:var(--gold)}
+[data-theme=dark] .tpo-theme-icon .sun{opacity:0;transform:rotate(70deg) scale(.45)}
+[data-theme=dark] .tpo-theme-icon .moon{opacity:1;transform:rotate(0deg) scale(1)}
+
+/* ===== Shared View Animation ===== */
+.view-enter{animation:viewIn .42s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ===== View 1: Home ===== */
+.home-main{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:52px 56px;
+}
+.hero-grid{
+  width:100%;max-width:1248px;
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,500px);
+  gap:72px;align-items:center;
+}
+.hero-copy{display:flex;flex-direction:column;gap:26px}
+.issue-tag{
+  display:inline-flex;align-items:center;gap:12px;
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  letter-spacing:.18em;color:var(--wax);
+}
+[data-theme=dark] .issue-tag{color:var(--gold)}
+.issue-tag::before{content:"";width:28px;height:1px;background:currentColor}
+.hero-title{
+  font-family:var(--font-serif);font-size:clamp(34px,4.1vw,52px);
+  font-weight:300;line-height:1.38;letter-spacing:.04em;color:var(--ink);
+}
+.hero-desc{font-size:15.5px;font-weight:300;line-height:1.9;color:var(--sub);max-width:520px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:16px;padding-top:6px}
+.btn-ink{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  padding:16px 28px;border-radius:6px;
+  background:var(--ink);color:var(--ink-inv);
+  font-size:15px;font-weight:500;letter-spacing:.08em;
+  transition:transform .25s var(--ease),box-shadow .25s ease,opacity .25s ease;
+}
+.btn-ink:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(30,27,24,.18)}
+[data-theme=dark] .btn-ink:hover{box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.btn-paper{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 28px;border-radius:6px;
+  background:var(--paper);color:var(--ink);border:1px solid var(--line-strong);
+  font-size:15px;letter-spacing:.06em;
+  transition:background .25s ease,border-color .25s ease,transform .25s var(--ease),box-shadow .25s ease;
+}
+.btn-paper:hover{background:var(--paper-soft);border-color:var(--sub);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+
+.envelope-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:38px 40px 36px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:24px;
+  transition:background .45s ease,border-color .45s ease,box-shadow .45s ease;
+}
+.envelope-card-top{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;
+}
+.airmail-label{color:var(--muted)}
+.post-date{color:var(--gold)}
+.envelope-caption{text-align:center;display:flex;flex-direction:column;gap:6px}
+.envelope-caption-main{font-family:var(--font-serif);font-size:15px;letter-spacing:.06em;color:var(--ink)}
+.envelope-caption-sub{font-size:12px;color:var(--muted)}
+
+/* Envelope Animation */
+.lt-dim{transition:opacity .3s ease,transform .34s var(--ease)}
+body.lt-running .lt-dim{opacity:0!important;transform:translateY(12px)!important;pointer-events:none!important}
+body.lt-running .envelope-card{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+body.lt-running #ltHero{position:relative;z-index:6;will-change:transform}
+.lt-hero{perspective:900px;perspective-origin:50% 42%;width:100%;display:flex;justify-content:center}
+#ltSvg{width:380px;max-width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 16px 30px rgba(30,27,24,.09))}
+[data-theme=dark] #ltSvg{filter:drop-shadow(0 18px 34px rgba(0,0,0,.45))}
+#ltEnvBody{fill:var(--env-body);stroke:var(--env-stroke);transition:fill .4s ease,stroke .4s ease}
+#ltEnvFold2{stroke:var(--env-fold);transition:stroke .4s ease}
+#ltFlap path{fill:var(--env-flap);stroke:var(--env-stroke);transition:fill .4s ease,stroke .4s ease}
+#ltPaper{transform:translateY(76px);transform-box:fill-box;transform-origin:50% 100%;filter:drop-shadow(0 5px 10px rgba(0,0,0,.1))}
+#ltPaper rect{fill:var(--lt-sheet);stroke:var(--lt-paper-line)}
+#ltPaper path{stroke:var(--lt-paper-rule)}
+#ltPaper circle{stroke:var(--gold)}
+#ltFlap{transform-box:fill-box;transform-origin:50% 0%;backface-visibility:visible}
+#ltSeal{transform-box:fill-box;transform-origin:center}
+#ltSealCircle{fill:var(--wax)}
+#ltSealRing{stroke:var(--wax-ring)}
+#ltSheet{
+  position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;
+  background:var(--lt-sheet);box-shadow:0 30px 80px rgba(0,0,0,.18);
+  will-change:transform,opacity;display:none;
+}
+
+/* ===== View 2: Write Letter ===== */
+.submit-main{
+  flex:1;width:100%;max-width:1360px;margin:0 auto;
+  padding:38px 56px 48px;
+}
+.desk-form{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:32px;align-items:stretch}
+.paper-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:10px;
+  padding:36px 40px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:20px;
+  transition:background .45s ease,border-color .45s ease;
+}
+.paper-head{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding-bottom:18px;border-bottom:1px solid var(--line);
+}
+.paper-eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;color:var(--gold);margin-bottom:4px}
+.paper-title{font-family:var(--font-serif);font-size:22px;font-weight:500;letter-spacing:.04em;color:var(--ink)}
+.fs-trigger{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:6px;
+  border:1px solid var(--line-strong);background:var(--bg);
+  font-size:12px;color:var(--sub);transition:all .2s ease;white-space:nowrap;
+}
+.fs-trigger:hover{color:var(--ink);border-color:var(--sub)}
+.field-group{display:flex;flex-direction:column;gap:7px}
+.field-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.field-label{font-size:12px;color:var(--sub);letter-spacing:.04em}
+.field-hint{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.paper-input{
+  width:100%;padding:13px 16px;border-radius:6px;
+  background:var(--input-bg);border:1px solid var(--line);
+  font-family:var(--font-serif);font-size:16px;color:var(--ink);
+  outline:none;transition:border-color .2s ease,background .35s ease;
+}
+.paper-input::placeholder{font-family:var(--font-sans);font-size:14px;color:var(--muted)}
+.paper-input:focus{border-color:var(--gold)}
+
+.editor-wrap{
+  flex:1;display:flex;flex-direction:column;min-height:360px;
+  position:relative;border-radius:8px;overflow:hidden;
+  background:var(--paper-pure);border:1px solid var(--line);
+  transition:border-color .2s ease,box-shadow .2s ease,background .35s ease;
+}
+.editor-wrap:focus-within{border-color:var(--gold)}
+.editor-wrap.drag-over{border-color:var(--wax);box-shadow:0 0 0 2px color-mix(in srgb,var(--wax) 24%,transparent)}
+.letter-content-textarea{
+  flex:1;width:100%;min-height:290px;padding:22px 24px;
+  border:0;outline:none;background:transparent;resize:none;
+  font-family:var(--font-serif);font-size:15.5px;line-height:1.95;letter-spacing:.03em;
+  color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;
+}
+.letter-content-textarea::placeholder{font-family:var(--font-sans);font-size:14px;color:var(--muted);letter-spacing:0}
+.drag-overlay{
+  position:absolute;inset:0;z-index:10;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--paper) 82%,transparent);
+}
+.drag-badge{
+  padding:12px 22px;border-radius:8px;background:var(--paper);
+  border:1px dashed var(--wax);color:var(--wax);font-size:13px;font-weight:500;
+}
+.thumb-strip{display:flex;flex-wrap:wrap;gap:8px;padding:4px 20px 10px}
+.thumb-item{
+  position:relative;width:54px;height:54px;border-radius:6px;overflow:hidden;
+  border:1px solid var(--line-strong);background:var(--paper-soft);flex-shrink:0;
+}
+.thumb-item img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-del{
+  position:absolute;inset:0;background:rgba(20,18,16,.55);color:#fff;
+  display:none;align-items:center;justify-content:center;cursor:pointer;
+}
+.thumb-item:hover .thumb-del{display:flex}
+.editor-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:11px 20px;border-top:1px solid var(--line);
+  background:color-mix(in srgb,var(--paper-soft) 45%,transparent);
+}
+.editor-bar-left{display:flex;align-items:center;gap:12px}
+.attach-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;
+  background:var(--paper-soft);border:1px solid var(--line);
+  font-size:12px;color:var(--sub);transition:all .2s ease;
+}
+.attach-btn:hover{color:var(--ink);border-color:var(--line-strong)}
+.mobile-remove-btn{display:none;font-size:12px;color:var(--wax)}
+.editor-bar-right{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+
+.slip-card{
+  background:var(--paper-soft);border:1px solid var(--line-strong);border-radius:10px;
+  padding:30px 28px;display:flex;flex-direction:column;gap:16px;
+  transition:background .45s ease,border-color .45s ease;
+}
+.slip-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:14px;border-bottom:1px solid var(--line-strong);
+}
+.slip-title{font-family:var(--font-serif);font-size:18px;font-weight:600;letter-spacing:.06em;color:var(--ink)}
+.slip-badge{font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:.14em;color:var(--wax)}
+.slip-input{
+  width:100%;min-width:0;padding:11px 14px;border-radius:6px;
+  background:var(--slip-input);border:1px solid var(--line);
+  font-size:13.5px;color:var(--ink);outline:none;
+  transition:border-color .2s ease,background .35s ease;
+}
+.slip-input::placeholder{color:var(--muted)}
+.slip-input:focus{border-color:var(--gold)}
+.code-row{display:flex;gap:8px;align-items:stretch}
+.code-row>div{flex:1;min-width:0}
+.code-btn{
+  flex-shrink:0;padding:11px 15px;border-radius:6px;
+  background:var(--paper);border:1px solid var(--line-strong);
+  font-size:13px;color:var(--ink);white-space:nowrap;
+  transition:background .2s ease,border-color .2s ease;
+}
+.code-btn:hover:not(:disabled){background:var(--bg);border-color:var(--sub)}
+.code-btn:disabled{opacity:.5;cursor:not-allowed}
+.progress-wrap{display:flex;flex-direction:column;gap:6px}
+.progress-top{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.progress-track{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:var(--wax);transition:width .25s ease}
+.wax-submit{
+  width:100%;padding:15px 20px;border-radius:8px;margin-top:4px;
+  background:var(--wax);color:#faf6ee;
+  font-family:var(--font-serif);font-size:15px;font-weight:500;letter-spacing:.1em;
+  transition:background .25s ease,transform .2s var(--ease),box-shadow .25s ease;
+}
+.wax-submit:hover:not(:disabled){background:var(--wax-hover);transform:translateY(-1px);box-shadow:0 10px 24px rgba(155,61,51,.24)}
+.wax-submit:disabled{opacity:.55;cursor:not-allowed}
+.slip-note{font-size:11.5px;line-height:1.7;color:var(--muted)}
+.err-text{font-size:12px;color:var(--danger)}
+
+/* ===== View 3: Query Letter ===== */
+.query-main{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:52px 24px 64px;
+}
+.query-shell{
+  width:100%;max-width:680px;
+  display:flex;flex-direction:column;align-items:center;gap:28px;
+}
+.query-head{text-align:center;display:flex;flex-direction:column;gap:8px}
+.query-eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.18em;color:var(--wax)}
+[data-theme=dark] .query-eyebrow{color:var(--gold)}
+.query-title{font-family:var(--font-serif);font-size:32px;font-weight:400;letter-spacing:.06em;color:var(--ink)}
+.search-bar{
+  width:100%;background:var(--paper);border:1px solid var(--line-strong);border-radius:10px;
+  padding:10px;box-shadow:var(--shadow-sm);
+  display:flex;align-items:center;gap:10px;
+  transition:border-color .25s ease,background .45s ease;
+}
+.search-bar>div{flex:1;min-width:0}
+.search-bar:focus-within{border-color:var(--gold)}
+.voucher-input{
+  display:block;width:100%;flex:1;min-width:0;padding:12px 16px;border:0;outline:none;background:transparent;
+  font-family:var(--font-mono);font-size:17px;font-weight:500;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink);
+}
+.voucher-input::placeholder{font-family:var(--font-sans);font-size:14px;font-weight:400;letter-spacing:.04em;text-transform:none;color:var(--muted)}
+.query-btn{
+  flex-shrink:0;padding:14px 30px;border-radius:6px;
+  background:var(--ink);color:var(--ink-inv);
+  font-size:14px;font-weight:500;letter-spacing:.08em;
+  transition:opacity .2s ease,transform .2s var(--ease);
+}
+.query-btn:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
+.query-btn:disabled{opacity:.5;cursor:not-allowed}
+.err-msg{font-size:12.5px;color:var(--danger);text-align:center;margin-top:-14px}
+
+.receipt-card{
+  width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:36px 38px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:26px;
+  animation:viewIn .4s var(--ease) both;
+}
+.receipt-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.receipt-voucher{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin-bottom:6px}
+.receipt-title{font-family:var(--font-serif);font-size:21px;font-weight:500;color:var(--ink);line-height:1.4}
+.status-pill{
+  display:inline-flex;align-items:center;gap:7px;flex-shrink:0;
+  padding:6px 14px;border-radius:999px;font-size:12px;font-weight:500;
+  border:1px solid transparent;
+}
+.status-pill .dot{width:7px;height:7px;border-radius:999px;background:currentColor}
+.pill-sage{background:var(--sage-bg);border-color:var(--sage-border);color:var(--sage)}
+.pill-amber{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+.pill-danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
+.receipt-divider{height:1px;background:var(--line);width:100%}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tl-step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
+.tl-main{display:flex;flex-direction:column;align-items:center;gap:7px}
+.tl-dot{width:11px;height:11px;border-radius:999px;background:var(--line-strong)}
+.tl-step.done .tl-dot{background:var(--sage)}
+.tl-step.active .tl-dot{background:var(--wax);box-shadow:0 0 0 4px color-mix(in srgb,var(--wax) 18%,transparent)}
+.tl-step.failed .tl-dot{background:var(--danger)}
+.tl-label{font-size:13px;color:var(--muted)}
+.tl-step.done .tl-label{color:var(--sub)}
+.tl-step.active .tl-label{color:var(--ink);font-weight:500}
+.tl-step.failed .tl-label{color:var(--danger);font-weight:500}
+.tl-sub{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.tl-step.active .tl-sub{color:var(--wax)}
+.meta-box{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
+  padding:18px 20px;border-radius:8px;background:var(--bg);border:1px solid var(--line);
+}
+.meta-cell{display:flex;flex-direction:column;gap:4px}
+.meta-k{font-size:11px;color:var(--muted)}
+.meta-v{font-size:13.5px;font-weight:500;color:var(--ink);line-height:1.5}
+.meta-v.mono{font-family:var(--font-mono)}
+.error-card{
+  width:100%;padding:20px 24px;border-radius:10px;
+  background:var(--danger-bg);border:1px solid var(--danger-border);
+  color:var(--danger);font-size:13.5px;line-height:1.6;
+}
+.go-write{font-size:13px;color:var(--sub)}
+.go-write a{color:var(--ink);border-bottom:1px solid var(--line-strong);padding-bottom:1px}
+.go-write a:hover{color:var(--wax);border-color:var(--wax)}
+
+/* ===== Modals, Notice & Fullscreen ===== */
+.notice-bar{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-120%);z-index:60;
+  width:calc(100% - 32px);max-width:460px;
+  background:var(--modal-bg);border:1px solid var(--line-strong);border-radius:12px;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+  animation:noticeSlide .4s var(--ease) forwards;
+}
+.notice-inner{padding:18px 22px 20px}
+.notice-title{font-family:var(--font-serif);font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px;text-align:center;letter-spacing:.06em}
+.notice-text{font-size:13px;line-height:1.7;color:var(--sub)}
+.notice-progress{height:3px;background:var(--wax);animation:noticeShrink 5s linear forwards}
+@keyframes noticeSlide{to{transform:translateX(-50%) translateY(0)}}
+@keyframes noticeShrink{from{width:100%}to{width:0}}
+
+.modal-backdrop{
+  position:fixed;inset:0;z-index:70;padding:16px;
+  background:rgba(20,18,16,.55);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-card{
+  width:100%;max-width:440px;max-height:86vh;overflow-y:auto;
+  background:var(--modal-bg);border:1px solid var(--line-strong);border-radius:14px;
+  padding:34px 30px;text-align:center;box-shadow:var(--shadow-lg);
+  animation:modalIn .28s var(--ease);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+.modal-seal{
+  width:56px;height:56px;border-radius:999px;margin:0 auto 18px;
+  background:var(--wax);color:#faf6ee;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-serif);font-size:22px;font-weight:500;
+}
+.modal-seal.warn{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.modal-title{font-family:var(--font-serif);font-size:21px;font-weight:600;letter-spacing:.04em;color:var(--ink);margin-bottom:10px}
+.modal-desc{font-size:13px;line-height:1.7;color:var(--sub);margin-bottom:20px}
+.voucher-box{padding:18px 16px;border-radius:8px;background:var(--bg);border:1px solid var(--line);margin-bottom:20px}
+.voucher-eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;color:var(--muted);margin-bottom:6px}
+.voucher-code{font-family:var(--font-mono);font-size:23px;font-weight:500;letter-spacing:.14em;color:var(--ink)}
+.copy-btn{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:var(--wax);padding:4px 10px;border-radius:6px}
+.copy-btn:hover{background:color-mix(in srgb,var(--wax) 10%,transparent)}
+.modal-actions{display:flex;gap:10px}
+.modal-primary-btn{
+  flex:1;padding:13px 16px;border-radius:8px;background:var(--ink);color:var(--ink-inv);
+  font-size:14px;font-weight:500;letter-spacing:.06em;
+}
+.modal-secondary-btn{
+  padding:13px 16px;border-radius:8px;background:var(--paper);color:var(--ink);
+  border:1px solid var(--line-strong);font-size:14px;
+}
+
+.sheet-card{
+  width:100%;max-width:380px;max-height:60vh;overflow:auto;
+  background:var(--modal-bg);border:1px solid var(--line-strong);border-radius:14px;
+  box-shadow:var(--shadow-lg);animation:modalIn .25s var(--ease);
+}
+.sheet-head{
+  position:sticky;top:0;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
+  background:var(--modal-bg);border-bottom:1px solid var(--line);
+}
+.sheet-body{padding:12px 18px;display:flex;flex-direction:column;gap:8px}
+.sheet-row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.sheet-row img{width:46px;height:46px;border-radius:6px;object-fit:cover;flex-shrink:0}
+
+.fullscreen-overlay{
+  position:fixed;inset:0;z-index:100;background:var(--bg);
+  display:flex;flex-direction:column;animation:fsIn .28s var(--ease);
+}
+@keyframes fsIn{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:none}}
+.fs-header,.fs-footer{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:var(--paper)}
+.fs-header{border-bottom:1px solid var(--line)}
+.fs-footer{border-top:1px solid var(--line);font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.fs-body{flex:1;display:flex;justify-content:center;padding:24px;overflow:hidden}
+.fs-editor{width:100%;max-width:740px;height:100%;display:flex;flex-direction:column;min-height:0}
+.fs-editor>div{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.fs-editor textarea{
+  flex:1;width:100%;height:100%;min-height:0;padding:28px 32px;
+  background:var(--paper-pure);border:1px solid var(--line);border-radius:10px;
+  outline:none;resize:none;font-family:var(--font-serif);font-size:16px;line-height:1.95;
+  letter-spacing:.03em;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;
+}
+
+/* ===== Footer ===== */
+.tpo-footer{border-top:1px solid var(--line);background:var(--bg);transition:background .45s ease,border-color .45s ease}
+.tpo-footer-inner{
+  max-width:1360px;margin:0 auto;padding:22px 56px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-size:12px;color:var(--muted);
+}
+.footer-filings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px}
+.footer-filings a{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.footer-filings a:hover{color:var(--sub)}
+.footer-filings img{width:14px;height:14px;display:block}
+
+/* ===== Responsive (Mobile) ===== */
+@media (max-width:960px){
+  .tpo-header-desktop{display:none}
+  .tpo-header-mobile{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+  .tpo-brand{gap:10px}
+  .tpo-seal{width:26px;height:26px;font-size:12px}
+  .tpo-brand-title{font-size:16px}
+  .tpo-brand-sub{font-size:9px}
+  .m-back{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--sub)}
+  .m-title{font-family:var(--font-serif);font-size:16px;font-weight:500;letter-spacing:.08em}
+  .m-right{display:flex;align-items:center;gap:8px}
+  .m-fs-btn{padding:5px 10px;border-radius:6px;border:1px solid var(--line-strong);background:var(--paper);font-size:11px;color:var(--sub)}
+  .tpo-theme-btn{padding:7px;width:34px;height:34px;justify-content:center}
+  .tpo-theme-btn [data-theme-label]{display:none}
+
+  /* Home mobile */
+  .home-main{padding:24px 20px 32px;align-items:flex-start}
+  .hero-grid{grid-template-columns:1fr;gap:26px;max-width:440px;margin:0 auto}
+  .envelope-card{order:-1;padding:20px 20px 22px;gap:14px}
+  .envelope-caption{display:none}
+  #ltSvg{width:270px}
+  .hero-copy{align-items:center;text-align:center;gap:14px}
+  .issue-tag{display:none}
+  .hero-title{font-size:28px;line-height:1.42}
+  .hero-desc{font-size:13.5px;line-height:1.75;max-width:330px}
+  .hero-actions{width:100%;flex-direction:column;gap:12px;padding-top:8px}
+  .btn-ink,.btn-paper{width:100%;padding:15px 20px;border-radius:8px;font-size:14.5px}
+
+  /* Submit mobile */
+  .submit-main{padding:16px 16px 28px}
+  .desk-form{grid-template-columns:1fr;gap:16px}
+  .paper-card{padding:20px 18px;gap:14px}
+  .paper-head{padding-bottom:12px}
+  .paper-title{font-size:18px}
+  .paper-head .fs-trigger{display:none}
+  .editor-wrap{min-height:260px}
+  .letter-content-textarea{min-height:200px;padding:16px;font-size:14.5px;line-height:1.85}
+  .thumb-item:hover .thumb-del{display:none}
+  .mobile-remove-btn{display:inline-flex}
+  .slip-card{padding:20px 18px;gap:14px}
+  .fs-header,.fs-footer{padding:12px 16px}
+  .fs-body{padding:12px}
+  .fs-editor textarea{padding:18px}
+
+  /* Query mobile */
+  .query-main{padding:28px 18px 36px;align-items:flex-start}
+  .query-shell{gap:18px}
+  .query-title{font-size:22px}
+  .search-bar{flex-direction:column;align-items:stretch;padding:16px;gap:12px}
+  .voucher-input{text-align:center;padding:13px 14px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+  .query-btn{width:100%;padding:13px}
+  .receipt-card{padding:20px 18px;gap:18px}
+  .receipt-top{flex-direction:column-reverse;gap:12px}
+  .receipt-title{font-size:18px}
+  .timeline{grid-template-columns:1fr;gap:14px}
+  .tl-step{flex-direction:row;align-items:center;justify-content:space-between;text-align:left;gap:10px}
+  .tl-main{flex-direction:row;gap:10px}
+  .meta-box{grid-template-columns:1fr;gap:12px;padding:14px 16px}
+
+  .tpo-footer-inner{padding:20px 16px;flex-direction:column;text-align:center;gap:6px}
+  .footer-filings{justify-content:center;font-size:10px;gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="paper-grain" aria-hidden="true"></div>
+<div id="ltSheet" aria-hidden="true"></div>
+
+<div id="app" v-cloak>
+  <div class="page-shell">
+    <!-- Site Notice Bar -->
+    <div v-if="showNotice" class="notice-bar">
+      <div class="notice-inner">
+        <p class="notice-title">站点公告</p>
+        <p class="notice-text">{{siteNotice}}</p>
+      </div>
+      <div class="notice-progress"></div>
+    </div>
+
+    <!-- Unified Header -->
+    <header class="tpo-header lt-dim">
+      <div class="tpo-header-desktop">
+        <a href="/" class="tpo-brand" @click.prevent="navigate('/')">
+          <span class="tpo-seal" aria-hidden="true">未</span>
+          <span>
+            <div class="tpo-brand-title">未见之信</div>
+            <div class="tpo-brand-sub">UNSEEN LETTER · EST. 2026</div>
+          </span>
+        </a>
+        <nav class="tpo-nav" aria-label="主导航">
+          <a href="/" class="tpo-nav-link" :class="{active:route==='home'}" @click.prevent="navigate('/')">邮局大厅</a>
+          <a href="/submit" class="tpo-nav-link" :class="{active:route==='submit'}" @click.prevent="navigate('/submit')">提笔写信</a>
+          <a href="/query" class="tpo-nav-link" :class="{active:route==='query'}" @click.prevent="navigate('/query')">凭证查信</a>
+          <button type="button" class="tpo-theme-btn" data-theme-toggle title="切换主题" aria-label="切换主题">
+            <span class="tpo-theme-icon" aria-hidden="true">
+              <svg class="sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke-width="1.8"/><path d="M12 2.75v2.1M12 19.15v2.1M4.38 4.38l1.48 1.48M18.14 18.14l1.48 1.48M2.75 12h2.1M19.15 12h2.1M4.38 19.62l1.48-1.48M18.14 5.86l1.48-1.48" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <svg class="moon" viewBox="0 0 24 24" fill="none"><path d="M20.15 14.56A7.7 7.7 0 019.44 3.85a8.1 8.1 0 1010.71 10.71z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span data-theme-label>浅色纸面</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Mobile Header: Home vs Subpages -->
+      <div class="tpo-header-mobile" v-if="route==='home'">
+        <a href="/" class="tpo-brand" @click.prevent="navigate('/')">
+          <span class="tpo-seal" aria-hidden="true">未</span>
+          <span>
+            <div class="tpo-brand-title">未见之信</div>
+            <div class="tpo-brand-sub">TIME POST OFFICE</div>
+          </span>
+        </a>
+        <button type="button" class="tpo-theme-btn" data-theme-toggle title="切换主题" aria-label="切换主题">
+          <span class="tpo-theme-icon" aria-hidden="true">
+            <svg class="sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke-width="1.8"/><path d="M12 2.75v2.1M12 19.15v2.1M4.38 4.38l1.48 1.48M18.14 18.14l1.48 1.48M2.75 12h2.1M19.15 12h2.1M4.38 19.62l1.48-1.48M18.14 5.86l1.48-1.48" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="moon" viewBox="0 0 24 24" fill="none"><path d="M20.15 14.56A7.7 7.7 0 019.44 3.85a8.1 8.1 0 1010.71 10.71z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="tpo-header-mobile" v-else>
+        <a href="/" class="m-back" @click.prevent="navigate('/')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          返回
+        </a>
+        <h1 class="m-title">{{route==='submit'?'提笔写信':'凭证查信'}}</h1>
+        <div class="m-right">
+          <button v-if="route==='submit'" type="button" class="m-fs-btn" @click="openFullscreen">全屏</button>
+          <button type="button" class="tpo-theme-btn" data-theme-toggle title="切换主题" aria-label="切换主题">
+            <span class="tpo-theme-icon" aria-hidden="true">
+              <svg class="sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke-width="1.8"/><path d="M12 2.75v2.1M12 19.15v2.1M4.38 4.38l1.48 1.48M18.14 18.14l1.48 1.48M2.75 12h2.1M19.15 12h2.1M4.38 19.62l1.48-1.48M18.14 5.86l1.48-1.48" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <svg class="moon" viewBox="0 0 24 24" fill="none"><path d="M20.15 14.56A7.7 7.7 0 019.44 3.85a8.1 8.1 0 1010.71 10.71z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= VIEW 1: HOME ================= -->
+    <main v-if="route==='home'" class="home-main view-enter">
+      <div class="hero-grid">
+        <section class="hero-copy lt-dim">
+          <div class="issue-tag">TIME POST OFFICE · NO. 01</div>
+          <h1 class="hero-title">封存此刻的字句，<br>寄往尚未抵达的未来。</h1>
+          <p class="hero-desc">在时光的长河里，有些话语值得被郑重安放。写一封信，亲手落款、贴上邮戳、指定未来的某一天——当日子到来，它会穿越时间准时叩响收件人的信箱。</p>
+          <div class="hero-actions">
+            <a href="/submit" class="btn-ink" @click.prevent="navigate('/submit',{animate:true})">
+              <span>提笔写一封信</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="/query" class="btn-paper" @click.prevent="navigate('/query',{animate:true})">
+              <span>凭凭证码查信</span>
+            </a>
+          </div>
+        </section>
+
+        <aside class="envelope-card">
+          <div class="envelope-card-top lt-dim">
+            <span class="airmail-label">AIR MAIL · PAR AVION</span>
+            <span class="post-date">{{todayStr}}</span>
+          </div>
+          <div class="lt-hero" id="ltHero">
+            <svg id="ltSvg" viewBox="0 0 360 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <clipPath id="ltSlot"><rect x="0" y="-200" width="360" height="284"/></clipPath>
+              </defs>
+              <g id="ltEnv">
+                <rect id="ltEnvBody" x="22" y="86" width="316" height="142" rx="7" stroke-width="1.5"/>
+                <path id="ltEnvFold2" d="M22 228 L136 152 M338 228 L224 152" stroke-width="1.2" stroke-linecap="round"/>
+                <g id="ltFlap">
+                  <path d="M22 86 L180 176 L338 86 Z" stroke-width="1.5" stroke-linejoin="round"/>
+                </g>
+                <g id="ltSeal">
+                  <circle id="ltSealCircle" cx="180" cy="144" r="20"/>
+                  <circle id="ltSealRing" cx="180" cy="144" r="16" fill="none" stroke-width="1" opacity="0.72"/>
+                  <text x="180" y="150" text-anchor="middle" font-family="'Noto Serif SC','Songti SC',Georgia,serif" font-size="14" fill="#faf6ee">未</text>
+                </g>
+              </g>
+              <g clip-path="url(#ltSlot)">
+                <g id="ltPaper">
+                  <rect x="72" y="10" width="216" height="170" rx="2" stroke-width="1.2"/>
+                  <path d="M96 46h118M96 70h158M96 94h110" stroke-width="1.3" stroke-linecap="round"/>
+                  <circle cx="250" cy="46" r="16" fill="none" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.72"/>
+                  <circle cx="250" cy="46" r="11" fill="none" stroke-width="0.8" opacity="0.55"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="envelope-caption lt-dim">
+            <div class="envelope-caption-main">点击左侧入口，启封一张空白信笺</div>
+            <div class="envelope-caption-sub">翻盖 · 抽纸 · 铺满书写，无缝开启时光之旅</div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ================= VIEW 2: SUBMIT ================= -->
+    <main v-else-if="route==='submit'" class="submit-main view-enter">
+      <form @submit.prevent="submitLetter" class="desk-form">
+        <section class="paper-card">
+          <div class="paper-head">
+            <div>
+              <div class="paper-eyebrow">LETTER PAPER · NO. 2026</div>
+              <h2 class="paper-title">撰写一封未见之信</h2>
+            </div>
+            <button type="button" class="fs-trigger" @click="openFullscreen" title="全屏书写">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+              专注全屏书写
+            </button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="letterTitle">信件标题</label>
+            <input id="letterTitle" v-model="form.title" type="text" required maxlength="100" class="paper-input" placeholder="给这封信起个标题，如：给三年后的自己">
+          </div>
+
+          <div class="field-group" style="flex:1">
+            <div class="field-head">
+              <label class="field-label" for="letterContent">信笺正文</label>
+              <span class="field-hint">支持拖拽图片 · {{form.content.length}} / 5000</span>
+            </div>
+            <div class="editor-wrap" :class="{'drag-over':dragOver}" @dragover.prevent="onDragOver" @dragleave="onDragLeave" @drop.prevent="onDrop">
+              <textarea id="letterContent" v-model="form.content" required rows="10" maxlength="5000" class="letter-content-textarea" placeholder="见字如晤，写下您想说的话..."></textarea>
+              <div v-if="dragOver" class="drag-overlay">
+                <div class="drag-badge">松开鼠标，将照片夹入信笺</div>
+              </div>
+              <div v-if="pendingImages.length>0" class="thumb-strip">
+                <div v-for="(img,idx) in pendingImages" :key="img.id" class="thumb-item">
+                  <img :src="img.localUrl" alt="待上传图片">
+                  <div class="thumb-del" @click.stop="removeImg(idx)" title="移除图片">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 18L18 6M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="editor-bar">
+                <div class="editor-bar-left">
+                  <input ref="fileInput" type="file" accept="image/*" multiple style="display:none" @change="handleFileSelect">
+                  <button type="button" class="attach-btn" @click="triggerFileInput">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    夹带照片 (≤10MB)
+                  </button>
+                  <button v-if="pendingImages.length>0" type="button" class="mobile-remove-btn" @click="showMobileMenu=true">管理/移除 ({{pendingImages.length}})</button>
+                </div>
+                <div class="editor-bar-right">
+                  <span v-if="pendingImages.length>0">已附 {{pendingImages.length}} 张照片</span>
+                  <span>{{form.content.length}} / 5000</span>
+                </div>
+              </div>
+            </div>
+            <p v-if="imgErrMsg" class="err-text">{{imgErrMsg}}</p>
+          </div>
+        </section>
+
+        <aside class="slip-card">
+          <div class="slip-head">
+            <h2 class="slip-title">邮寄回执单</h2>
+            <span class="slip-badge">REGISTERED</span>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head">
+              <label class="field-label" for="senderName">您的称呼</label>
+              <span class="field-hint">落款署名</span>
+            </div>
+            <input id="senderName" v-model="form.senderName" type="text" required class="slip-input" placeholder="请输入您的称呼">
+          </div>
+
+          <div class="field-group">
+            <div class="field-head">
+              <label class="field-label" for="targetEmail">目标收件邮箱</label>
+              <span class="field-hint">定时送达</span>
+            </div>
+            <input id="targetEmail" v-model="form.targetEmail" type="email" required class="slip-input" placeholder="收件人的邮箱地址">
+          </div>
+
+          <div class="field-group">
+            <div class="field-head">
+              <label class="field-label" for="scheduledTime">计划投递时间</label>
+              <span class="field-hint">需晚于当前至少 {{deliveryMinHours}} 小时</span>
+            </div>
+            <input id="scheduledTime" v-model="form.scheduledTime" type="datetime-local" required class="slip-input" style="-webkit-appearance:none" :min="minDateTime">
+          </div>
+
+          <div class="field-group">
+            <div class="field-head">
+              <label class="field-label" for="userEmail">您的邮箱</label>
+              <span class="field-hint">用于接收凭证码</span>
+            </div>
+            <input id="userEmail" v-model="form.userEmail" type="email" required class="slip-input" placeholder="用于接收凭证与验证">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="verifyCode">邮箱验证码</label>
+            <div class="code-row">
+              <input id="verifyCode" v-model="form.verifyCode" type="text" required maxlength="6" class="slip-input" placeholder="6 位数字验证码">
+              <button type="button" class="code-btn" @click="sendCode" :disabled="codeCooldown>0 || maintenanceMode">{{codeCooldown>0?codeCooldown+'s':'获取验证码'}}</button>
+            </div>
+            <p v-if="submitErrMsg" class="err-text">{{submitErrMsg}}</p>
+          </div>
+
+          <div v-if="uploadProgress>0 && uploadProgress<100" class="progress-wrap">
+            <div class="progress-top">
+              <span>正在上传照片...</span>
+              <span>{{uploadProgress}}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" :style="{width:uploadProgress+'%'}"></div>
+            </div>
+          </div>
+
+          <button type="submit" class="wax-submit" :disabled="maintenanceMode || submitting">
+            {{submitting?(uploadProgress>0 && uploadProgress<100?'上传照片中...':'封缄投递中...'):'火漆封缄 · 投入邮筒'}}
+          </button>
+
+          <p class="slip-note">提交后将自动生成唯一凭证码并发送至您的邮箱，信件经安全审核后封存待发。</p>
+        </aside>
+      </form>
+    </main>
+
+    <!-- ================= VIEW 3: QUERY ================= -->
+    <main v-else class="query-main view-enter">
+      <div class="query-shell">
+        <div class="query-head">
+          <div class="query-eyebrow">POSTAL TRACKING · 邮程查询</div>
+          <h2 class="query-title">凭回执凭证码，探寻信件去向</h2>
+        </div>
+
+        <div class="search-bar">
+          <input v-model="letterKey" type="text" class="voucher-input" :placeholder="'输入凭证码，如 ' + letterKeyPrefix + '-XXXXXXXX'" @keydown.enter="onQueryEnter" @compositionstart="onQueryCompStart" @compositionend="onQueryCompEnd" @input="handleKeyInput">
+          <button type="button" class="query-btn" @click="queryLetter" :disabled="queryLoading">{{queryLoading?"查询中...":"查询邮程"}}</button>
+        </div>
+
+        <p v-if="queryErrMsg" class="err-msg">{{queryErrMsg}}</p>
+
+        <section v-if="queryResult" class="receipt-card">
+          <div class="receipt-top">
+            <div>
+              <div class="receipt-voucher">VOUCHER · {{letterKey}}</div>
+              <h3 class="receipt-title">{{queryResult.title || '时光信件回执'}}</h3>
+            </div>
+            <div class="status-pill" :class="statusPillClass">
+              <span class="dot"></span>
+              <span>{{statusBadgeText}}</span>
+            </div>
+          </div>
+
+          <div class="receipt-divider"></div>
+
+          <div class="timeline">
+            <div v-for="(st,idx) in timelineSteps" :key="idx" class="tl-step" :class="st.state">
+              <div class="tl-main">
+                <span class="tl-dot"></span>
+                <span class="tl-label">{{st.label}}</span>
+              </div>
+              <span class="tl-sub">{{st.sub}}</span>
+            </div>
+          </div>
+
+          <div class="meta-box">
+            <div class="meta-cell" v-if="queryResult.scheduledTime">
+              <span class="meta-k">计划送达时间</span>
+              <span class="meta-v mono">{{queryResult.scheduledTime}}</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-k">当前状态说明</span>
+              <span class="meta-v">{{queryResult.message}}</span>
+            </div>
+          </div>
+        </section>
+
+        <div v-if="queryError" class="error-card">{{queryError}}</div>
+
+        <p class="go-write">还没有凭证码？<a href="/submit" @click.prevent="navigate('/submit')">去写一封寄往未来的信 →</a></p>
+      </div>
+    </main>
+
+    <!-- Success Receipt Modal -->
+    <div v-if="showSuccessModal" class="modal-backdrop" @click.self="closeModal">
+      <div class="modal-card">
+        <div class="modal-seal">未</div>
+        <h3 class="modal-title">信件已火漆封缄</h3>
+        <p class="modal-desc">您的信件已妥善收入时光库，请保存下方唯一凭证码，可随时在查信页追踪邮程状态。</p>
+        <div class="voucher-box">
+          <div class="voucher-eyebrow">UNIQUE VOUCHER CODE</div>
+          <div class="voucher-code">{{successLetterKey}}</div>
+          <button type="button" class="copy-btn" @click="copyKey">
+            <span v-if="!copied">复制凭证码</span>
+            <span v-else style="color:var(--sage)">✓ 已复制到剪贴板</span>
+          </button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="modal-secondary-btn" @click="goQueryWithKey">去查信</button>
+          <button type="button" class="modal-primary-btn" @click="closeModal">我知道了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Image Manager -->
+    <div v-if="showMobileMenu" class="modal-backdrop" @click.self="showMobileMenu=false">
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <h3 style="font-size:14px;font-weight:500">管理已添加的照片</h3>
+          <button type="button" style="color:var(--muted)" @click="showMobileMenu=false">关闭</button>
+        </div>
+        <div class="sheet-body">
+          <div v-for="(img,idx) in pendingImages" :key="img.id" class="sheet-row">
+            <img :src="img.localUrl" alt="缩略图">
+            <div style="flex:1;min-width:0;font-size:12px;color:var(--sub)">照片 {{idx+1}}</div>
+            <button type="button" style="font-size:12px;color:var(--wax);padding:4px 8px" @click="removeImg(idx);if(pendingImages.length===0)showMobileMenu=false">删除</button>
+          </div>
+          <p v-if="pendingImages.length===0" style="text-align:center;font-size:13px;color:var(--muted);padding:16px 0">暂无照片</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Writing Overlay -->
+    <div v-if="fullscreenMode" class="fullscreen-overlay" @keydown.escape.window="closeFullscreen">
+      <div class="fs-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="tpo-seal" style="width:24px;height:24px;font-size:11px">未</span>
+          <h2 style="font-family:var(--font-serif);font-size:15px;font-weight:500;letter-spacing:.08em">专注全屏书写</h2>
+        </div>
+        <button type="button" class="fs-trigger" @click="closeFullscreen">关闭全屏</button>
+      </div>
+      <div class="fs-body">
+        <div class="fs-editor">
+          <textarea v-model="form.content" maxlength="5000" class="letter-content-textarea" placeholder="见字如晤，在这里静心书写你的信件..." ref="fsTextarea"></textarea>
+        </div>
+      </div>
+      <div class="fs-footer">
+        <span>{{isMobile?'点击右上角关闭退出全屏':'按 Esc 退出全屏'}}</span>
+        <span>{{form.content.length}} / 5000</span>
+      </div>
+    </div>
+
+    <!-- Maintenance Modal -->
+    <div v-if="maintenanceMode && route==='submit'" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-seal warn">!</div>
+        <h3 class="modal-title">邮局维护中</h3>
+        <p class="modal-desc">{{maintenanceNotice}}</p>
+        <button type="button" class="modal-primary-btn" @click="navigate('/')">返回邮局大厅</button>
+      </div>
+    </div>
+
+    <footer class="tpo-footer lt-dim">
+      <div class="tpo-footer-inner">
+        <p>&copy; 2026 未见之信 · Time Post Office · 记录时光，传递温暖</p>
+        <div v-if="siteIcp || sitePsn" class="footer-filings">
+          <a v-if="siteIcp" href="https://beian.miit.gov.cn" target="_blank" rel="noopener">{{siteIcp}}</a>
+          <span v-if="siteIcp && sitePsn">·</span>
+          <a v-if="sitePsn" :href="'https://beian.mps.gov.cn/#/query/webSearch?code=' + sitePsnCode" target="_blank" rel="noopener">
+            <img src="/beian.png" alt="备案图标">{{sitePsn}}
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function(){
+var w=window;
+var d=document;
+var{createApp,ref,computed,onMounted,watch,nextTick}=Vue;
+var API='/api';
+
+function resolveRoute(pathname){
+  if(pathname==='/submit'||pathname==='/submit.html') return 'submit';
+  if(pathname==='/query'||pathname==='/query.html') return 'query';
+  return 'home';
+}
+function routeTitle(r){
+  if(r==='submit') return '写信 | 未见之信';
+  if(r==='query') return '查信 | 未见之信';
+  return '未见之信 | Unseen Letter';
+}
+
+var app=createApp({setup:function(){
+  var route=ref(resolveRoute(w.location.pathname));
+  d.title=routeTitle(route.value);
+
+  // Today date for postmark
+  var now=new Date();
+  var pad=function(v){return v<10?'0'+v:''+v};
+  var todayStr=now.getFullYear()+' · '+pad(now.getMonth()+1)+' · '+pad(now.getDate());
+
+  // ===== SPA Router + Zero-Flash Envelope Transition =====
+  var transitionRunning=false;
+  var animTimers=[];
+  var mqReduce=w.matchMedia?w.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+  var EASE='cubic-bezier(.22,1,.36,1)';
+
+  function anim(el,frames,opts){
+    try{return el.animate(frames,opts)}catch(e){return null}
+  }
+  function scheduleAnim(fn,ms){
+    var id=setTimeout(fn,ms);
+    animTimers.push(id);
+    return id;
+  }
+  function clearAnimTimers(){
+    while(animTimers.length){clearTimeout(animTimers.pop())}
+  }
+  function decodeHtmlEntities(t){
+    if(!t)return'';
+    var e=d.createElement('textarea');
+    e.innerHTML=String(t);
+    return e.value;
+  }
+  function syncThemeControls(){
+    if(typeof w.__themeMount==='function')w.__themeMount();
+  }
+
+  function applyRoute(targetPath,push){
+    var url=new URL(targetPath,w.location.origin);
+    var nextR=resolveRoute(url.pathname);
+    if(push&&w.location.pathname+w.location.search!==url.pathname+url.search){
+      try{w.history.pushState({route:nextR},'',url.pathname+url.search)}catch(e){}
+    }
+    route.value=nextR;
+    d.title=routeTitle(nextR);
+    w.scrollTo({top:0,behavior:'instant'});
+    if(nextR==='query'){
+      var pk=url.searchParams.get('key');
+      if(pk){letterKey.value=pk.toUpperCase().trim()}
+    }
+    fetchSiteStatus();
+    nextTick(function(){
+      syncThemeControls();
+      if(typeof initSmoothCarets==='function') initSmoothCarets();
+    });
+  }
+
+  function resetEnvelopeNodes(){
+    clearAnimTimers();
+    transitionRunning=false;
+    d.body.classList.remove('lt-running');
+    var sh=d.getElementById('ltSheet');
+    if(sh){
+      try{sh.getAnimations().forEach(function(a){a.cancel()})}catch(e){}
+      sh.style.display='none';
+      sh.style.transform='';
+      sh.style.transition='';
+      sh.style.opacity='';
+    }
+    ['ltHero','ltEnv','ltFlap','ltSeal','ltPaper'].forEach(function(id){
+      var el=d.getElementById(id);
+      if(!el)return;
+      try{el.getAnimations().forEach(function(a){a.cancel()})}catch(e){}
+      el.style.transform='';
+      el.style.opacity='';
+    });
+    var paper=d.getElementById('ltPaper');
+    if(paper)paper.style.transform='translateY(76px)';
+  }
+
+  function playEnvelopeAndSwitch(targetPath){
+    if(transitionRunning)return;
+    var svg=d.getElementById('ltSvg');
+    var paper=d.getElementById('ltPaper');
+    var flap=d.getElementById('ltFlap');
+    var seal=d.getElementById('ltSeal');
+    var sh=d.getElementById('ltSheet');
+    if(!svg||!paper||!flap||!seal||!sh||mqReduce.matches){
+      applyRoute(targetPath,true);
+      return;
+    }
+    transitionRunning=true;
+    d.body.classList.add('lt-running');
+
+    var r=svg.getBoundingClientRect();
+    var vw=w.innerWidth,vh=w.innerHeight;
+    var top=r.top+r.height*(86/250);
+    var bottom=r.top+r.height*(228/250);
+    var dx=vw/2-(r.left+r.width/2);
+    var dy=vh/2-(top+bottom)/2;
+    var hero=d.getElementById('ltHero');
+
+    var startOpen=function(){
+      anim(seal,[
+        {transform:'scale(1)',opacity:1},
+        {transform:'scale(.55) rotate(-8deg)',opacity:0}
+      ],{duration:220,delay:60,easing:'ease-out',fill:'forwards'});
+      anim(flap,[
+        {transform:'perspective(900px) rotateX(0deg)',opacity:1},
+        {transform:'perspective(900px) rotateX(-158deg)',opacity:.9}
+      ],{duration:360,delay:90,easing:EASE,fill:'forwards'});
+      anim(paper,[
+        {transform:'translateY(76px) rotate(0deg)'},
+        {transform:'translateY(-104px) rotate(-1.6deg)',offset:.8},
+        {transform:'translateY(-100px) rotate(0deg)'}
+      ],{duration:290,delay:480,easing:EASE,fill:'forwards'});
+      scheduleAnim(function(){
+        var env=d.getElementById('ltEnv');
+        if(env)anim(env,[
+          {opacity:1,transform:'translateY(0px)'},
+          {opacity:0,transform:'translateY(10px)'}
+        ],{duration:160,easing:'ease-out',fill:'forwards'});
+      },760);
+      scheduleAnim(function(){
+        var b=svg.getBoundingClientRect();
+        var x=b.left+b.width*(72/360);
+        var y=b.top+b.height*(-90/250);
+        var pw=b.width*(216/360);
+        var ph=b.height*(170/250);
+        var sx=pw/vw,sy=ph/vh;
+        sh.style.display='block';
+        sh.style.transition='none';
+        sh.style.transformOrigin='0 0';
+        sh.style.transform='translate('+x+'px,'+y+'px) scale('+sx+','+sy+') rotate(0deg) skewX(0deg)';
+        sh.style.opacity='1';
+        sh.getBoundingClientRect();
+        paper.style.opacity='0';
+        var midX=x*0.45+50,midY=y*0.45-70;
+        var midSx=sx+(1-sx)*0.5,midSy=sy+(1-sy)*0.5;
+        var sa=anim(sh,[
+          {transform:sh.style.transform},
+          {transform:'translate('+midX+'px,'+midY+'px) scale('+midSx+','+midSy+') rotate(0.8deg) skewX(1.2deg)',offset:.55},
+          {transform:'translate(0px,0px) scale(1,1) rotate(0deg) skewX(0deg)'}
+        ],{duration:400,easing:EASE,fill:'forwards'});
+        if(!sa)sh.style.transform='none';
+      },920);
+
+      // Peak of sheet expansion: swap SPA route with ZERO white flash!
+      scheduleAnim(function(){
+        d.body.classList.remove('lt-running');
+        ['ltHero','ltEnv','ltFlap','ltSeal','ltPaper'].forEach(function(id){
+          var el=d.getElementById(id);
+          if(!el)return;
+          try{el.getAnimations().forEach(function(a){a.cancel()})}catch(e){}
+          el.style.transform='';
+          el.style.opacity='';
+        });
+        var p=d.getElementById('ltPaper');
+        if(p)p.style.transform='translateY(76px)';
+        applyRoute(targetPath,true);
+        requestAnimationFrame(function(){
+          requestAnimationFrame(function(){
+            sh.style.transition='opacity .34s ease';
+            sh.style.opacity='0';
+            scheduleAnim(function(){
+              try{sh.getAnimations().forEach(function(a){a.cancel()})}catch(e){}
+              sh.style.display='none';
+              sh.style.transform='';
+              sh.style.transition='';
+              transitionRunning=false;
+            },360);
+          });
+        });
+      },1340);
+    };
+
+    if(hero&&(Math.abs(dy)>12||Math.abs(dx)>12)){
+      anim(hero,[
+        {transform:'translate(0px,0px)'},
+        {transform:'translate('+dx+'px,'+dy+'px)'}
+      ],{duration:420,easing:EASE,fill:'forwards'});
+      scheduleAnim(function(){
+        try{hero.getAnimations().forEach(function(a){a.cancel()})}catch(e){}
+        hero.style.transform='translate('+dx+'px,'+dy+'px)';
+      },430);
+      scheduleAnim(startOpen,445);
+    }else{
+      startOpen();
+    }
+  }
+
+  function navigate(targetPath,opts){
+    if(transitionRunning)return;
+    var url=new URL(targetPath,w.location.origin);
+    var nextR=resolveRoute(url.pathname);
+    if(nextR===route.value&&!url.search)return;
+    if(route.value==='home'&&nextR!=='home'&&opts&&opts.animate){
+      playEnvelopeAndSwitch(targetPath);
+    }else{
+      applyRoute(targetPath,true);
+    }
+  }
+
+  // ===== Submit State & Logic =====
+  var form=ref({senderName:'',userEmail:'',targetEmail:'',scheduledTime:'',title:'',content:'',verifyCode:''});
+  var fileInput=ref(null);
+  var pendingImages=ref([]);
+  var dragOver=ref(false);
+  var submitting=ref(false);
+  var uploadProgress=ref(0);
+  var codeCooldown=ref(0);
+  var submitErrMsg=ref('');
+  var imgErrMsg=ref('');
+  var showSuccessModal=ref(false);
+  var successLetterKey=ref('');
+  var codeTimer=null;
+  var showMobileMenu=ref(false);
+  var fullscreenMode=ref(false);
+  var maintenanceMode=ref(false);
+  var maintenanceNotice=ref('');
+  var showNotice=ref(false);
+  var siteNotice=ref('');
+  var deliveryMinHours=ref(5);
+  var letterKeyPrefix=ref('LETTER');
+  var siteIcp=ref('');
+  var sitePsn=ref('');
+  var sitePsnCode=computed(function(){return String(sitePsn.value||'').replace(/\D/g,'')});
+  var siteStatusFetched=false;
+  var nextImgId=0;
+  var copied=ref(false);
+
+  function fetchSiteStatus(){
+    if(siteStatusFetched)return;
+    fetch(API+'/letter/site-status').then(function(r){return r.json()}).then(function(res){
+      if(res.code===200&&res.data){
+        siteStatusFetched=true;
+        if(res.data.deliveryMinHours){
+          deliveryMinHours.value=Number(res.data.deliveryMinHours)||5;
+        }
+        if(res.data.letterKeyPrefix){
+          letterKeyPrefix.value=String(res.data.letterKeyPrefix);
+        }
+        if(res.data.siteIcp){siteIcp.value=String(res.data.siteIcp)}
+        if(res.data.sitePsn){sitePsn.value=String(res.data.sitePsn)}
+        if(res.data.captchaAppId&&typeof w.__initCaptcha==='function'){
+          w.__initCaptcha(String(res.data.captchaAppId));
+        }
+        if(res.data.maintenanceMode){
+          maintenanceMode.value=true;
+          maintenanceNotice.value=res.data.maintenanceNotice||'系统维护中，暂时无法提交信件，请稍后再试。';
+        }
+        if(res.data.siteNotice&&!res.data.maintenanceMode){
+          siteNotice.value=res.data.siteNotice;
+          showNotice.value=true;
+          setTimeout(function(){showNotice.value=false},5000);
+        }
+      }
+    }).catch(function(){});
+  }
+
+  var minDateTime=computed(function(){
+    var n=new Date();n.setHours(n.getHours()+deliveryMinHours.value);n.setMinutes(n.getMinutes()-n.getTimezoneOffset());
+    return n.toISOString().slice(0,16);
+  });
+
+  function sendCode(){
+    if(!form.value.userEmail){submitErrMsg.value='请先填写您的邮箱';return}
+    submitErrMsg.value='';
+    if(!w.__captchaObj||!w.__captchaReady){submitErrMsg.value='图形验证服务加载中，请稍后再试';return}
+    w.__captchaPurpose='code';
+    w.__captchaObj.showCaptcha();
+  }
+  function doSendCode(captchaResult){
+    if(!captchaResult){submitErrMsg.value='图形验证失败，请重试';return}
+    submitErrMsg.value='';
+    var body={email:form.value.userEmail,lot_number:captchaResult.lot_number,captcha_output:captchaResult.captcha_output,pass_token:captchaResult.pass_token,gen_time:captchaResult.gen_time};
+    fetch(API+'/letter/code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json()})
+      .then(function(res){
+        if(res.code===200){
+          codeCooldown.value=60;
+          if(codeTimer)clearInterval(codeTimer);
+          codeTimer=setInterval(function(){codeCooldown.value--;if(codeCooldown.value<=0)clearInterval(codeTimer)},1000);
+        }else{submitErrMsg.value=res.message||'验证码发送失败'}
+      }).catch(function(){submitErrMsg.value='网络错误，请检查网络后重试'});
+  }
+
+  function triggerFileInput(){if(fileInput.value)fileInput.value.click()}
+  function handleFileSelect(e){var files=e.target.files;if(files&&files.length>0){for(var i=0;i<files.length;i++){addImage(files[i])}}if(fileInput.value)fileInput.value.value=''}
+  function onDragOver(){dragOver.value=true}
+  function onDragLeave(e){if(!e.currentTarget.contains(e.relatedTarget))dragOver.value=false}
+  function onDrop(e){dragOver.value=false;var files=e.dataTransfer.files;if(files&&files.length>0){for(var i=0;i<files.length;i++){var f=files[i];if(f.type.indexOf('image/')===0)addImage(f)}}}
+  function addImage(file){
+    imgErrMsg.value='';
+    if(file.size>10485760){imgErrMsg.value='图片大小不能超过10MB';return}
+    pendingImages.value.push({id:nextImgId++,file:file,localUrl:URL.createObjectURL(file),fileName:''});
+  }
+  function removeImg(idx){
+    var img=pendingImages.value[idx];if(!img)return;
+    if(img.localUrl)URL.revokeObjectURL(img.localUrl);
+    pendingImages.value.splice(idx,1);
+  }
+  function uploadSingleImage(img){
+    return new Promise(function(resolve,reject){
+      var dotIdx=img.file.name.lastIndexOf('.');
+      var ext=dotIdx>=0?img.file.name.substring(dotIdx).toLowerCase():'.jpg';
+      fetch(API+'/oss/signature?ext='+encodeURIComponent(ext)).then(function(r){return r.json()}).then(function(s){
+        if(s.code!==200){reject(new Error(s.message||'获取上传签名失败'));return}
+        var a=s.data.accessKeyId,p=s.data.policy,g=s.data.signature,dir=s.data.dir,h=s.data.uploadHost||s.data.host;
+        var key=s.data.key||(dir+Date.now()+'_'+img.id+Math.random().toString(36).substr(2,6)+ext);
+        img.fileName=key;
+        var fd=new FormData();
+        fd.append('key',key);fd.append('policy',p);fd.append('OSSAccessKeyId',a);fd.append('signature',g);fd.append('success_action_status','200');
+        if(s.data.forbidOverwrite)fd.append('x-oss-forbid-overwrite','true');
+        fd.append('file',img.file,img.file.name);
+        var x=new XMLHttpRequest();
+        x.upload.addEventListener('progress',function(e){
+          if(e.lengthComputable){
+            var totalP=0;
+            pendingImages.value.forEach(function(pImg){
+              if(pImg.id===img.id)totalP+=Math.round(e.loaded/e.total*100);
+              else if(pImg.url)totalP+=100;
+            });
+            uploadProgress.value=Math.round(totalP/pendingImages.value.length);
+          }
+        });
+        x.addEventListener('load',function(){if(x.status>=200&&x.status<300){img.url=h+'/'+key;resolve()}else{reject(new Error('图片上传失败'))}});
+        x.addEventListener('error',function(){reject(new Error('图片上传失败，请检查网络'))});
+        x.open('POST',h);x.send(fd);
+      }).catch(function(e){reject(e)});
+    });
+  }
+  function uploadAllImages(){
+    return new Promise(function(resolve,reject){
+      if(pendingImages.value.length===0){resolve([]);return}
+      var total=pendingImages.value.length,completed=0,urls=[];
+      function next(){
+        if(completed>=total){resolve(urls);return}
+        var img=pendingImages.value[completed];
+        if(img.url){
+          urls.push(img.url);completed++;uploadProgress.value=Math.round(completed/total*100);next();
+          return;
+        }
+        uploadSingleImage(img).then(function(){
+          urls.push(img.url);completed++;uploadProgress.value=Math.round(completed/total*100);next();
+        }).catch(function(e){reject(e)});
+      }
+      next();
+    });
+  }
+  function submitLetter(){
+    var selectedTime=new Date(form.value.scheduledTime);
+    var minTime=new Date();minTime.setHours(minTime.getHours()+deliveryMinHours.value);
+    if(selectedTime<minTime){submitErrMsg.value='发送日期需晚于当前时间至少'+deliveryMinHours.value+'小时';return}
+    submitting.value=true;submitErrMsg.value='';uploadProgress.value=0;
+    uploadAllImages().then(function(urls){
+      var payload={senderName:form.value.senderName,userEmail:form.value.userEmail,targetEmail:form.value.targetEmail,scheduledTime:form.value.scheduledTime,title:form.value.title,content:form.value.content,verifyCode:form.value.verifyCode,imageUrl:urls.join(',')};
+      return fetch(API+'/letter/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    }).then(function(r){return r.json()}).then(function(res){
+      if(res.code===200){
+        successLetterKey.value=res.data.letterKey;
+        showSuccessModal.value=true;
+        form.value={senderName:'',userEmail:'',targetEmail:'',scheduledTime:'',title:'',content:'',verifyCode:''};
+        pendingImages.value.forEach(function(img){if(img.localUrl)URL.revokeObjectURL(img.localUrl)});
+        pendingImages.value=[];
+        uploadProgress.value=0;
+      }else{submitErrMsg.value=res.message||'提交失败'}
+    }).catch(function(e){
+      submitErrMsg.value='提交失败：'+(e.message||'网络错误，请检查网络后重试');
+    }).then(function(){
+      submitting.value=false;uploadProgress.value=0;
+    });
+  }
+  var isMobile=computed(function(){return'ontouchstart'in w||navigator.maxTouchPoints>0});
+  function openFullscreen(){fullscreenMode.value=true;nextTick(function(){var ta=d.querySelector('.fullscreen-overlay textarea');if(ta){if(typeof initSmoothCarets==='function')initSmoothCarets('.fullscreen-overlay textarea');ta.focus()}})}
+  function closeFullscreen(){fullscreenMode.value=false}
+  function closeModal(){showSuccessModal.value=false;copied.value=false}
+  function goQueryWithKey(){
+    var k=successLetterKey.value;
+    closeModal();
+    navigate('/query'+(k?'?key='+encodeURIComponent(k):''));
+  }
+  function copyKey(){
+    var key=successLetterKey.value;if(!key)return;
+    var done=function(){copied.value=true};
+    if(navigator.clipboard){navigator.clipboard.writeText(key).then(done).catch(function(){fallbackCopy(key,done)})}
+    else{fallbackCopy(key,done)}
+  }
+  function fallbackCopy(text,cb){var ta=d.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';d.body.appendChild(ta);ta.select();try{d.execCommand('copy');if(cb)cb()}catch(e){}d.body.removeChild(ta)}
+
+  // ===== Query State & Logic =====
+  var letterKey=ref('');
+  var queryLoading=ref(false);
+  var queryResult=ref(null);
+  var queryError=ref('');
+  var queryErrMsg=ref('');
+
+  var queryComposing=false;
+  function onQueryCompStart(){queryComposing=true}
+  function onQueryCompEnd(){setTimeout(function(){queryComposing=false},0)}
+  function onQueryEnter(e){
+    if(e.isComposing||e.keyCode===229||queryComposing)return;
+    e.preventDefault();
+    queryLetter();
+  }
+  function handleKeyInput(e){letterKey.value=e.target.value.toUpperCase().trim()}
+  function queryLetter(){
+    if(!letterKey.value)return;
+    queryErrMsg.value='';
+    if(!w.__captchaObj||!w.__captchaReady){queryErrMsg.value='图形验证服务加载中，请稍后再试';return}
+    w.__captchaPurpose='query';
+    w.__captchaObj.showCaptcha();
+  }
+  function doQuery(captchaResult){
+    if(!captchaResult){queryErrMsg.value='图形验证失败，请重试';return}
+    queryLoading.value=true;queryError.value='';queryResult.value=null;queryErrMsg.value='';
+    var body={key:letterKey.value,lot_number:captchaResult.lot_number,captcha_output:captchaResult.captcha_output,pass_token:captchaResult.pass_token,gen_time:captchaResult.gen_time};
+    fetch(API+'/letter/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json()})
+      .then(function(res){
+        if(res.code===200&&res.data){
+          if(res.data.r){
+            var a=d.createElement('a');a.href='/a?t='+encodeURIComponent(res.data.r);a.click();return;
+          }
+          if(res.data.exists){
+            if(res.data.title)res.data.title=decodeHtmlEntities(res.data.title);
+            queryResult.value=res.data;
+          }
+          else{queryError.value=res.data.message||'未找到该凭证码对应的信件'}
+        }else{queryError.value=res.message||'查询失败'}
+      }).catch(function(){queryError.value='网络错误，请检查网络后重试'})
+      .finally(function(){queryLoading.value=false});
+  }
+
+  var statusPillClass=computed(function(){
+    if(!queryResult.value)return'pill-amber';
+    var s=queryResult.value.status;
+    if(s===1||s===2)return'pill-sage';
+    if(s===3)return'pill-danger';
+    return'pill-amber';
+  });
+  var statusBadgeText=computed(function(){
+    if(!queryResult.value)return'';
+    return({0:'待安全审核',1:'已审批 · 时光保管中',2:'已准时投递',3:'审核未通过',4:'等待人工复核'})[queryResult.value.status]||'状态更新中';
+  });
+  var timelineSteps=computed(function(){
+    if(!queryResult.value)return[];
+    var s=queryResult.value.status;
+    var dt=queryResult.value.scheduledTime?String(queryResult.value.scheduledTime).slice(0,10):'约定日期';
+    if(s===0)return[{label:'信件已封存',sub:'已完成',state:'done'},{label:'安全审核中',sub:'当前阶段',state:'active'},{label:'时光库保管',sub:'待审核后',state:''},{label:'定时投递邮箱',sub:dt,state:''}];
+    if(s===1)return[{label:'信件已封存',sub:'已完成',state:'done'},{label:'安全审核通过',sub:'已完成',state:'done'},{label:'时光库静默保管',sub:'当前阶段',state:'active'},{label:'定时投递邮箱',sub:dt,state:''}];
+    if(s===2)return[{label:'信件已封存',sub:'已完成',state:'done'},{label:'安全审核通过',sub:'已完成',state:'done'},{label:'时光库保管',sub:'已完成',state:'done'},{label:'已投递至邮箱',sub:'已送达',state:'done'}];
+    if(s===4)return[{label:'信件已封存',sub:'已完成',state:'done'},{label:'人工复核中',sub:'当前阶段',state:'active'},{label:'时光库保管',sub:'待复核后',state:''},{label:'定时投递邮箱',sub:dt,state:''}];
+    return[{label:'信件已封存',sub:'已完成',state:'done'},{label:'审核未通过',sub:'已拦截',state:'failed'},{label:'时光库保管',sub:'已终止',state:''},{label:'定时投递邮箱',sub:'未投递',state:''}];
+  });
+
+  w.__spaDoSendCode=doSendCode;
+  w.__spaDoQuery=doQuery;
+  w.__spaSetCaptchaErr=function(msg){
+    if(w.__captchaPurpose==='query')queryErrMsg.value=msg;
+    else submitErrMsg.value=msg;
+  };
+
+  onMounted(function(){
+    var pk=new URLSearchParams(w.location.search).get('key');
+    if(pk){letterKey.value=pk.toUpperCase().trim()}
+    fetchSiteStatus();
+    syncThemeControls();
+    if(typeof initSmoothCarets==='function') initSmoothCarets();
+    w.addEventListener('popstate',function(){
+      resetEnvelopeNodes();
+      applyRoute(w.location.pathname+w.location.search,false);
+    });
+  });
+
+  return{
+    route:route,todayStr:todayStr,navigate:navigate,
+    form:form,fileInput:fileInput,pendingImages:pendingImages,dragOver:dragOver,submitting:submitting,
+    uploadProgress:uploadProgress,codeCooldown:codeCooldown,submitErrMsg:submitErrMsg,imgErrMsg:imgErrMsg,
+    showSuccessModal:showSuccessModal,successLetterKey:successLetterKey,showMobileMenu:showMobileMenu,
+    fullscreenMode:fullscreenMode,isMobile:isMobile,maintenanceMode:maintenanceMode,maintenanceNotice:maintenanceNotice,
+    showNotice:showNotice,siteNotice:siteNotice,deliveryMinHours:deliveryMinHours,letterKeyPrefix:letterKeyPrefix,
+    siteIcp:siteIcp,sitePsn:sitePsn,sitePsnCode:sitePsnCode,copied:copied,minDateTime:minDateTime,
+    sendCode:sendCode,triggerFileInput:triggerFileInput,handleFileSelect:handleFileSelect,
+    onDragOver:onDragOver,onDragLeave:onDragLeave,onDrop:onDrop,removeImg:removeImg,
+    submitLetter:submitLetter,openFullscreen:openFullscreen,closeFullscreen:closeFullscreen,
+    closeModal:closeModal,copyKey:copyKey,goQueryWithKey:goQueryWithKey,
+    letterKey:letterKey,queryLoading:queryLoading,queryResult:queryResult,queryError:queryError,queryErrMsg:queryErrMsg,
+    handleKeyInput:handleKeyInput,onQueryEnter:onQueryEnter,onQueryCompStart:onQueryCompStart,onQueryCompEnd:onQueryCompEnd,queryLetter:queryLetter,statusPillClass:statusPillClass,
+    statusBadgeText:statusBadgeText,timelineSteps:timelineSteps
+  };
+}});
+
+w.__captchaReady=false;w.__captchaObj=null;w.__captchaPurpose='code';w.__captchaInited=false;
+w.__initCaptcha=function(appId){
+  if(w.__captchaInited||!appId||typeof initAlicom4!=='function')return;
+  w.__captchaInited=true;
+  initAlicom4({captchaId:appId,product:'bind',language:'zho'},function(c){
+    w.__captchaObj=c;
+    c.onNextReady(function(){w.__captchaReady=true});
+    c.onSuccess(function(data){
+      var validate=data||c.getValidate();
+      if(!validate)return;
+      var normalized={
+        lot_number:validate.lot_number||validate.lotNumber||'',
+        captcha_output:validate.captcha_output||validate.captchaOutput||validate.payload||'',
+        pass_token:validate.pass_token||validate.passToken||validate.process_token||'',
+        gen_time:validate.gen_time||validate.genTime||String(Math.floor(Date.now()/1000))
+      };
+      if(w.__captchaPurpose==='query'&&w.__spaDoQuery)w.__spaDoQuery(normalized);
+      else if(w.__spaDoSendCode)w.__spaDoSendCode(normalized);
+    });
+    c.onError(function(){if(w.__spaSetCaptchaErr)w.__spaSetCaptchaErr('图形验证出错，请重试')});
+    c.onClose(function(){if(w.__spaSetCaptchaErr)w.__spaSetCaptchaErr('请完成图形验证')});
+  });
+};
+w.__app=app.mount('#app');
+
+d.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+d.addEventListener('touchstart',function(e){if(e.touches.length>1){e.preventDefault()}},{passive:false});
+d.addEventListener('gesturestart',function(e){e.preventDefault()});
+})();
+</script>
+</body>
+</html>

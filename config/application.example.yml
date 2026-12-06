@@ -1,0 +1,86 @@
+# ============================================================
+# 未见之信 (Unseen Letter) · 生产环境外部配置模板
+# ============================================================
+# 用法：
+#   1. 复制本文件为 config/application.yml（config/application.yml 已加入 .gitignore）
+#   2. 将占位符替换为您的真实配置；敏感项建议使用 Jasypt ENC(...) 加密
+#   3. 重启服务即可生效，无需重新打包 JAR
+#
+# 配置优先级（高 -> 低）：
+#   命令行参数 > config/application.yml > 环境变量 > JAR 内 application.yml
+# ============================================================
+
+server:
+  port: ${SERVER_PORT:8080}
+
+# 站点信息：管理后台跳转、邮件官网链接、页脚备案展示均从此读取
+site:
+  domain: example.com
+  # 选填：ICP 备案号，留空则前端不展示
+  icp: ""
+  # 选填：公安联网备案号，留空则前端不展示
+  psn: ""
+
+# 跨域白名单，多个域名用逗号分隔
+cors:
+  allowed-origins: https://example.com
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/unseen_letter?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    # 生产环境建议使用 ENC(your_jasypt_encrypted_password)
+    password: your_mysql_password
+
+  mail:
+    host: smtpdm.aliyun.com
+    port: 465
+    username: noreply@example.com
+    password: your_smtp_password
+
+mail:
+  from: noreply@example.com
+
+aliyun:
+  oss:
+    endpoint: oss-cn-hangzhou.aliyuncs.com
+    bucket-name: your-bucket-name
+    # 前端图片直传地址
+    upload-endpoint: https://your-bucket-name.oss-cn-hangzhou.aliyuncs.com
+    # 历史图片域名兼容（通常与站点域名或自定义 OSS 域名一致）
+    host: https://example.com
+    dir: unseen/
+    access-key-id: your_oss_access_key_id
+    access-key-secret: your_oss_access_key_secret
+    inventory:
+      enabled: false
+      destination-bucket: your-bucket-name
+
+  viapi:
+    endpoint: imageaudit.cn-shanghai.aliyuncs.com
+    region-id: cn-shanghai
+    access-key-id: your_viapi_access_key_id
+    access-key-secret: your_viapi_access_key_secret
+
+admin:
+  # 管理员登录密钥（在查信页输入即可触发后台登录），务必设为高强度随机串并用 ENC(...) 加密
+  key: your_strong_admin_secret_key
+  # 告警与每日报告收件人邮箱，同时作为页面联系邮箱
+  alert-email: admin@example.com
+  mfa:
+    # 总开关：设为 false 并重启可临时跳过二次验证（应急兜底）
+    enabled: true
+    pending-ttl-seconds: 300
+    max-attempts: 5
+    totp-window: 1
+    # 记住此设备：默认关闭
+    remember-device-enabled: false
+    remember-days: 30
+
+app:
+  # 凭证码前缀（如 LETTER -> LETTER-XXXXXXXX）
+  letter-key-prefix: LETTER
+  captcha:
+    # 阿里云验证码 2.0 AppID 与 AppKey（前端会自动从 /api/letter/site-status 读取 app-id）
+    app-id: your_aliyun_captcha_app_id
+    app-key: your_aliyun_captcha_app_key

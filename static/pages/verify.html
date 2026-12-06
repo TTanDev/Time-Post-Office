@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-stationery="1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="robots" content="noindex, nofollow">
+<title>身份验证 | 未见之信</title>
+<link rel="icon" href="/favicon.ico">
+<script src="/theme.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f2ea;
+  --paper:#fcfbf8;
+  --paper-soft:#f2ece0;
+  --ink:#1e1b18;
+  --ink-inv:#faf6ee;
+  --sub:#6d655c;
+  --muted:#9e9589;
+  --line:#e4dcce;
+  --line-strong:#cfc4b1;
+  --wax:#9b3d33;
+  --gold:#b08d57;
+  --sage:#3b6e5c;
+  --danger:#a6342c;
+  --shadow:0 24px 52px rgba(30,27,24,.08);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
+  --font-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#141210;
+  --paper:#1c1a17;
+  --paper-soft:#24211d;
+  --ink:#f4ece1;
+  --ink-inv:#141210;
+  --sub:#b5aa9c;
+  --muted:#7d7469;
+  --line:#2e2a24;
+  --line-strong:#3f3930;
+  --wax:#b84a3e;
+  --gold:#c8a46b;
+  --sage:#58a689;
+  --danger:#e06c64;
+  --shadow:0 26px 60px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;touch-action:manipulation}
+html,body{height:100%}
+body{
+  margin:0;display:flex;align-items:center;justify-content:center;padding:24px;
+  font-family:var(--font-sans);color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;transition:background .4s ease,color .3s ease;
+}
+.paper-grain{
+  position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.026;
+  background-image:radial-gradient(var(--ink) .55px,transparent .55px);
+  background-size:18px 18px;
+}
+.tpo-theme-btn{
+  position:fixed;top:20px;right:20px;z-index:20;
+  display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;
+  border:1px solid var(--line-strong);background:var(--paper);color:var(--sub);
+  font-size:12px;cursor:pointer;transition:all .2s ease;
+}
+.tpo-theme-btn:hover{color:var(--ink);border-color:var(--sub)}
+.tpo-theme-icon{position:relative;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center}
+.tpo-theme-icon svg{position:absolute;width:14px;height:14px;stroke:currentColor;transition:opacity .3s ease,transform .35s var(--ease)}
+.tpo-theme-icon .sun{opacity:1;transform:rotate(0deg) scale(1)}
+.tpo-theme-icon .moon{opacity:0;transform:rotate(-70deg) scale(.45);color:var(--gold)}
+[data-theme=dark] .tpo-theme-icon .sun{opacity:0;transform:rotate(70deg) scale(.45)}
+[data-theme=dark] .tpo-theme-icon .moon{opacity:1;transform:rotate(0deg) scale(1)}
+
+.card{
+  position:relative;z-index:1;width:100%;max-width:420px;
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:36px 32px 30px;box-shadow:var(--shadow);
+  animation:rise .5s var(--ease) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.brand{
+  display:flex;align-items:center;gap:10px;justify-content:center;
+  margin-bottom:22px;color:var(--ink);
+}
+.brand-seal{
+  width:28px;height:28px;border-radius:999px;flex:none;
+  background:var(--wax);color:#faf6ee;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--font-serif);font-size:13px;font-weight:500;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.brand-text{font-family:var(--font-serif);font-size:16px;font-weight:500;letter-spacing:.14em}
+.eyebrow{
+  text-align:center;font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;
+  color:var(--gold);margin-bottom:6px;
+}
+h1{
+  margin:0 0 8px;font-family:var(--font-serif);font-size:23px;font-weight:500;
+  text-align:center;color:var(--ink);letter-spacing:.06em;
+}
+.desc{margin:0 0 20px;font-size:13px;line-height:1.7;text-align:center;color:var(--sub)}
+.factors{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.chip{
+  font-size:11.5px;padding:4px 11px;border-radius:999px;
+  border:1px solid var(--line);color:var(--sub);background:var(--paper-soft);
+}
+.code-row{display:flex;gap:9px;justify-content:center;margin-bottom:16px}
+.code-row input{
+  width:46px;height:56px;text-align:center;font-family:var(--font-mono);
+  font-size:22px;font-weight:500;border-radius:8px;
+  border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);
+  outline:none;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+  font-variant-numeric:tabular-nums;
+}
+.code-row input:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 18%,transparent);
+  transform:translateY(-1px);
+}
+.btn{
+  width:100%;height:46px;border:none;border-radius:8px;
+  font-size:14px;font-weight:500;letter-spacing:.06em;cursor:pointer;
+  background:var(--ink);color:var(--ink-inv);
+  transition:transform .16s ease,opacity .2s ease,background .25s ease;
+}
+.btn:hover:not(:disabled){opacity:.9}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{
+  background:var(--bg);border:1px solid var(--line-strong);color:var(--ink);margin-top:10px;
+}
+.btn.ghost:hover:not(:disabled){background:var(--paper-soft);opacity:1}
+.remember{
+  display:flex;align-items:center;gap:8px;justify-content:center;
+  margin:14px 0 0;font-size:12.5px;color:var(--sub);cursor:pointer;user-select:none;
+}
+.remember input{width:15px;height:15px;accent-color:var(--wax)}
+.link-btn{
+  width:100%;margin-top:14px;background:none;border:none;color:var(--sub);
+  font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;
+}
+.link-btn:hover{color:var(--ink)}
+.msg{min-height:20px;margin:0 0 12px;font-size:12.5px;text-align:center;color:var(--danger)}
+.msg.ok{color:var(--sage)}
+.hint{font-size:11.5px;line-height:1.7;text-align:center;color:var(--muted);margin-top:18px}
+.back{
+  display:inline-flex;align-items:center;justify-content:center;width:100%;
+  height:44px;margin-top:16px;border-radius:8px;
+  background:var(--ink);color:var(--ink-inv);font-size:13.5px;letter-spacing:.06em;text-decoration:none;
+}
+.back:hover{opacity:.9}
+.recovery{display:none}
+.recovery.show{display:block}
+.recovery input{
+  width:100%;height:48px;text-align:center;font-family:var(--font-mono);
+  font-size:16px;letter-spacing:2px;border-radius:8px;
+  border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);
+  margin-bottom:12px;outline:none;font-variant-numeric:tabular-nums;
+}
+.recovery input:focus{border-color:var(--gold)}
+.hidden{display:none!important}
+@media(max-width:480px){
+  .tpo-theme-btn{top:14px;right:14px;padding:7px;width:34px;height:34px;justify-content:center}
+  .tpo-theme-btn [data-theme-label]{display:none}
+  .card{padding:28px 20px 24px}
+  .code-row input{width:42px;height:52px;font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="paper-grain" aria-hidden="true"></div>
+<button type="button" class="tpo-theme-btn" data-theme-toggle title="切换主题" aria-label="切换主题">
+  <span class="tpo-theme-icon" aria-hidden="true">
+    <svg class="sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke-width="1.8"/><path d="M12 2.75v2.1M12 19.15v2.1M4.38 4.38l1.48 1.48M18.14 18.14l1.48 1.48M2.75 12h2.1M19.15 12h2.1M4.38 19.62l1.48-1.48M18.14 5.86l1.48-1.48" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="none"><path d="M20.15 14.56A7.7 7.7 0 019.44 3.85a8.1 8.1 0 1010.71 10.71z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span>
+  <span data-theme-label>浅色纸面</span>
+</button>
+<div class="card">
+  <div class="brand">
+    <span class="brand-seal" aria-hidden="true">未</span>
+    <span class="brand-text">未见之信</span>
+  </div>
+
+  <div id="main">
+    <div class="eyebrow">TWO-FACTOR VERIFICATION</div>
+    <h1>身份验证</h1>
+    <p class="desc" id="desc">请输入身份验证器中的 6 位验证码</p>
+    <div class="factors" id="factors"></div>
+
+    <div id="totpBox">
+      <div class="code-row" id="codeRow">
+        <input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="验证码第 1 位">
+        <input inputmode="numeric" maxlength="1" aria-label="验证码第 2 位">
+        <input inputmode="numeric" maxlength="1" aria-label="验证码第 3 位">
+        <input inputmode="numeric" maxlength="1" aria-label="验证码第 4 位">
+        <input inputmode="numeric" maxlength="1" aria-label="验证码第 5 位">
+        <input inputmode="numeric" maxlength="1" aria-label="验证码第 6 位">
+      </div>
+      <p class="msg" id="msg"></p>
+      <button class="btn" id="submitBtn">验证并进入后台</button>
+      <button class="btn ghost hidden" id="passkeyBtn">使用 Face ID / 通行密钥</button>
+      <label class="remember hidden" id="rememberWrap"><input type="checkbox" id="remember"> <span id="rememberText">在此设备上 30 天内免二次验证</span></label>
+      <button class="link-btn" id="toRecovery">使用恢复码</button>
+    </div>
+
+    <div class="recovery" id="recoveryBox">
+      <p class="desc">输入一个未使用过的恢复码，形如 A1B2C-3D4E5</p>
+      <input id="recoveryInput" placeholder="XXXXX-XXXXX" autocomplete="off" spellcheck="false">
+      <p class="msg" id="recoveryMsg"></p>
+      <button class="btn" id="recoveryBtn">使用恢复码进入</button>
+      <button class="link-btn" id="toTotp">返回验证器验证</button>
+    </div>
+
+    <p class="hint" id="hint">验证通过后进入管理后台，未通过将无法访问</p>
+  </div>
+
+  <div id="expired" class="hidden">
+    <h1>验证已失效</h1>
+    <p class="desc" id="expiredDesc">本次验证超时或尝试次数过多，请重新通过凭证码进入。</p>
+    <a class="back" href="/query">返回查信页</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var API='/api/mfa';
+  var inputs=[].slice.call(document.querySelectorAll('#codeRow input'));
+  var msg=document.getElementById('msg');
+  var rmsg=document.getElementById('recoveryMsg');
+  var submitBtn=document.getElementById('submitBtn');
+  var recoveryBtn=document.getElementById('recoveryBtn');
+  var totpBox=document.getElementById('totpBox');
+  var recoveryBox=document.getElementById('recoveryBox');
+  var main=document.getElementById('main');
+  var expired=document.getElementById('expired');
+  var desc=document.getElementById('desc');
+  var factorsEl=document.getElementById('factors');
+  var busy=false;
+  var hasWebAuthn=false,rememberEnabled=false,rememberDays=30;
+  var passkeyBtn=document.getElementById('passkeyBtn');
+  var rememberWrap=document.getElementById('rememberWrap');
+  var rememberBox=document.getElementById('remember');
+
+  function rememberFlag(){return !!(rememberEnabled&&rememberBox&&rememberBox.checked)}
+  function b64uToBuf(s){
+    var p=String(s).replace(/-/g,'+').replace(/_/g,'/');
+    var pad=new Array(((4-p.length%4)%4)+1).join('=');
+    var bin=atob(p+pad),u=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    return u.buffer;
+  }
+  function bufToB64u(buf){
+    var b=new Uint8Array(buf),s='';
+    for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function setPasskeyIdle(){busy=false;passkeyBtn.disabled=false;passkeyBtn.textContent='使用 Face ID / 通行密钥'}
+  function submitPasskey(){
+    if(busy)return;
+    if(!window.PublicKeyCredential){setMsg(msg,'此浏览器不支持通行密钥，请使用验证码');return}
+    busy=true;passkeyBtn.disabled=true;passkeyBtn.textContent='等待系统验证...';setMsg(msg,'');
+    fetch(API+'/webauthn/options',{method:'POST',credentials:'same-origin'})
+      .then(function(r){if(!r.ok){showExpired();return null}return r.json()})
+      .then(function(d){
+        if(!d)return null;
+        if(d.code!==200){setPasskeyIdle();setMsg(msg,d.message||'无法发起通行密钥验证');return null}
+        var pk=d.data.publicKey,token=d.data.token;
+        pk.challenge=b64uToBuf(pk.challenge);
+        if(pk.allowCredentials)pk.allowCredentials=pk.allowCredentials.map(function(c){return{type:c.type,id:b64uToBuf(c.id),transports:c.transports}});
+        return navigator.credentials.get({publicKey:pk}).then(function(cred){
+          var body={token:token,remember:rememberFlag(),credential:{
+            id:bufToB64u(cred.rawId),
+            clientDataJSON:bufToB64u(cred.response.clientDataJSON),
+            authenticatorData:bufToB64u(cred.response.authenticatorData),
+            signature:bufToB64u(cred.response.signature)
+          }};
+          return fetch(API+'/webauthn/verify',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+            .then(function(r){if(!r.ok){showExpired();return null}return r.json()});
+        });
+      })
+      .then(function(d){
+        if(!d)return;
+        if(d.code===200){setMsg(msg,'验证通过，正在进入后台...',true);location.replace('/admin');return}
+        setPasskeyIdle();
+        setMsg(msg,d.message||'通行密钥验证失败');
+        if(d.code===429)setTimeout(function(){showExpired(d.message)},1200);
+      })
+      .catch(function(e){
+        setPasskeyIdle();
+        if(e&&e.name==='NotAllowedError')setMsg(msg,'已取消或超时，请重试');
+        else if(e&&e.name==='NotSupportedError')setMsg(msg,'此设备不支持通行密钥，请改用验证码');
+        else setMsg(msg,'通行密钥验证失败');
+      });
+  }
+  passkeyBtn.addEventListener('click',submitPasskey);
+
+  function showExpired(text){
+    main.classList.add('hidden');
+    expired.classList.remove('hidden');
+    if(text)document.getElementById('expiredDesc').textContent=text;
+  }
+
+  function setMsg(el,text,ok){el.textContent=text||'';el.className='msg'+(ok?' ok':'');}
+
+  function currentCode(){return inputs.map(function(i){return i.value.replace(/\D/g,'')}).join('')}
+
+  function focusIndex(i){if(inputs[i])inputs[i].focus()}
+
+  function resetInputs(){inputs.forEach(function(i){i.value=''});focusIndex(0)}
+
+  inputs.forEach(function(input,idx){
+    input.addEventListener('input',function(){
+      var v=input.value.replace(/\D/g,'');
+      input.value=v.slice(0,1);
+      if(v&&idx<5)focusIndex(idx+1);
+      if(currentCode().length===6)submitTotp();
+    });
+    input.addEventListener('keydown',function(e){
+      if(e.key==='Backspace'&&!input.value&&idx>0){focusIndex(idx-1);inputs[idx-1].value='';e.preventDefault()}
+      if(e.key==='Enter')submitTotp();
+      if(e.key==='ArrowLeft'&&idx>0)focusIndex(idx-1);
+      if(e.key==='ArrowRight'&&idx<5)focusIndex(idx+1);
+    });
+    input.addEventListener('paste',function(e){
+      var text=(e.clipboardData||window.clipboardData).getData('text')||'';
+      var digits=text.replace(/\D/g,'').slice(0,6);
+      if(!digits)return;
+      e.preventDefault();
+      digits.split('').forEach(function(d,i){if(inputs[i])inputs[i].value=d});
+      focusIndex(Math.min(digits.length,5));
+      if(digits.length===6)submitTotp();
+    });
+  });
+
+  function submitTotp(){
+    if(busy)return;
+    var code=currentCode();
+    if(code.length!==6){setMsg(msg,'请输入完整的 6 位验证码');return}
+    busy=true;submitBtn.disabled=true;submitBtn.textContent='验证中...';setMsg(msg,'');
+    fetch(API+'/totp/verify',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code,remember:rememberFlag()})})
+      .then(function(r){
+        if(!r.ok){showExpired();return null}
+        return r.json()
+      })
+      .then(function(d){
+        if(!d)return;
+        if(d.code===200){setMsg(msg,'验证通过，正在进入后台...',true);location.replace('/admin');return}
+        busy=false;submitBtn.disabled=false;submitBtn.textContent='验证并进入后台';
+        setMsg(msg,d.message||'验证失败');
+        resetInputs();
+        if(d.code===429)setTimeout(function(){showExpired(d.message)},1200);
+      })
+      .catch(function(){
+        busy=false;submitBtn.disabled=false;submitBtn.textContent='验证并进入后台';
+        setMsg(msg,'网络错误，请重试');
+      });
+  }
+
+  function submitRecovery(){
+    if(busy)return;
+    var code=(document.getElementById('recoveryInput').value||'').trim();
+    if(code.length<8){setMsg(rmsg,'请输入完整的恢复码');return}
+    busy=true;recoveryBtn.disabled=true;recoveryBtn.textContent='验证中...';setMsg(rmsg,'');
+    fetch(API+'/recovery/verify',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code,remember:rememberFlag()})})
+      .then(function(r){
+        if(!r.ok){showExpired();return null}
+        return r.json()
+      })
+      .then(function(d){
+        if(!d)return;
+        if(d.code===200){setMsg(rmsg,'验证通过，正在进入后台...',true);location.replace('/admin');return}
+        busy=false;recoveryBtn.disabled=false;recoveryBtn.textContent='使用恢复码进入';
+        setMsg(rmsg,d.message||'恢复码无效');
+        if(d.code===429)setTimeout(function(){showExpired(d.message)},1200);
+      })
+      .catch(function(){
+        busy=false;recoveryBtn.disabled=false;recoveryBtn.textContent='使用恢复码进入';
+        setMsg(rmsg,'网络错误，请重试');
+      });
+  }
+
+  var hasTotp=true;
+  submitBtn.addEventListener('click',submitTotp);
+  recoveryBtn.addEventListener('click',submitRecovery);
+  document.getElementById('recoveryInput').addEventListener('keydown',function(e){if(e.key==='Enter')submitRecovery()});
+  document.getElementById('toRecovery').addEventListener('click',function(){
+    totpBox.classList.add('hidden');recoveryBox.classList.add('show');document.getElementById('recoveryInput').focus();
+    desc.textContent='使用一次性恢复码完成验证';
+  });
+  document.getElementById('toTotp').addEventListener('click',function(){
+    recoveryBox.classList.remove('show');totpBox.classList.remove('hidden');
+    desc.textContent=hasTotp?'请输入身份验证器中的 6 位验证码':'请使用通行密钥完成验证';
+    if(hasTotp)focusIndex(0);
+  });
+
+  fetch(API+'/status',{credentials:'same-origin'})
+    .then(function(r){
+      if(!r.ok){showExpired();return null}
+      return r.json()
+    })
+    .then(function(d){
+      if(!d)return;
+      if(d.code!==200){showExpired(d.message||'验证会话已失效');return}
+      var list=(d.data&&d.data.factors)||[];
+      hasWebAuthn=!!(d.data&&d.data.hasWebAuthn);
+      rememberEnabled=!!(d.data&&d.data.rememberEnabled);
+      rememberDays=(d.data&&d.data.rememberDays)||30;
+      factorsEl.innerHTML='';
+      list.forEach(function(f){
+        var span=document.createElement('span');
+        span.className='chip';
+        span.textContent=f.name||(f.type==='TOTP'?'身份验证器':'通行密钥');
+        factorsEl.appendChild(span);
+      });
+      if(!list.length){showExpired('当前没有可用的验证方式，请重新通过凭证码进入')}
+      if(hasWebAuthn)passkeyBtn.classList.remove('hidden');
+      if(d.data&&d.data.hasTotp===false){
+        hasTotp=false;
+        document.getElementById('codeRow').classList.add('hidden');
+        submitBtn.classList.add('hidden');
+        document.getElementById('toRecovery').classList.remove('hidden');
+        desc.textContent='请使用通行密钥完成验证';
+      }
+      if(rememberEnabled){
+        document.getElementById('rememberText').textContent='在此设备上 '+rememberDays+' 天内免二次验证';
+        rememberWrap.classList.remove('hidden');
+      }
+      if(d.data&&d.data.maxAttempts){
+        var left=d.data.maxAttempts-(d.data.attemptsUsed||0);
+        if(left<=2)document.getElementById('hint').textContent='还可以尝试 '+Math.max(0,left)+' 次，失败后需要重新验证';
+      }
+      focusIndex(0);
+    })
+    .catch(function(){focusIndex(0)});
+})();
+</script>
+</body>
+</html>

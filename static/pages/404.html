@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-stationery="1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>404 - 页面未找到 | 未见之信</title>
+<meta name="keywords" content="时间邮局,写信给未来,时光信笺,未见之信,未来信件,定时邮件">
+<meta name="description" content="未见之信是一个时间邮局，您可以撰写信件并指定未来时间发送到目标邮箱。封存此刻的情感，跨越时光传递温暖。">
+<link rel="icon" href="/favicon.ico">
+<script src="/theme.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f2ea;
+  --paper:#fcfbf8;
+  --paper-soft:#f2ece0;
+  --ink:#1e1b18;
+  --ink-inv:#faf6ee;
+  --sub:#6d655c;
+  --muted:#9e9589;
+  --line:#e4dcce;
+  --line-strong:#cfc4b1;
+  --wax:#9b3d33;
+  --gold:#b08d57;
+  --shadow:0 22px 46px rgba(30,27,24,.065);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
+  --font-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#141210;
+  --paper:#1c1a17;
+  --paper-soft:#24211d;
+  --ink:#f4ece1;
+  --ink-inv:#141210;
+  --sub:#b5aa9c;
+  --muted:#7d7469;
+  --line:#2e2a24;
+  --line-strong:#3f3930;
+  --wax:#b84a3e;
+  --gold:#c8a46b;
+  --shadow:0 24px 56px rgba(0,0,0,.38);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
+html,body{overflow-x:hidden;min-height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--font-sans);-webkit-font-smoothing:antialiased;
+  transition:background .45s ease,color .35s ease;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
+
+.paper-grain{
+  position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.026;
+  background-image:radial-gradient(var(--ink) .55px,transparent .55px);
+  background-size:18px 18px;
+}
+.page-shell{
+  position:relative;z-index:1;
+  min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;
+}
+
+/* Header */
+.tpo-header{
+  border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.tpo-header-inner{
+  max-width:1360px;margin:0 auto;padding:20px 56px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.tpo-brand{display:flex;align-items:center;gap:14px}
+.tpo-seal{
+  width:28px;height:28px;border-radius:999px;flex-shrink:0;
+  background:var(--wax);color:#faf6ee;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-serif);font-size:13px;font-weight:500;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.tpo-brand-title{font-family:var(--font-serif);font-size:18px;font-weight:500;letter-spacing:.14em;line-height:1.2}
+.tpo-brand-sub{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--muted);margin-top:2px}
+.tpo-nav{display:flex;align-items:center;gap:34px}
+.tpo-nav-link{font-size:14px;letter-spacing:.06em;color:var(--sub);transition:color .25s ease}
+.tpo-nav-link:hover{color:var(--ink)}
+.tpo-theme-btn{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;
+  border:1px solid var(--line-strong);background:var(--paper);color:var(--sub);
+  font-size:12px;letter-spacing:.04em;transition:all .25s ease;
+}
+.tpo-theme-btn:hover{color:var(--ink);border-color:var(--sub)}
+.tpo-theme-icon{position:relative;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center}
+.tpo-theme-icon svg{position:absolute;width:15px;height:15px;stroke:currentColor;transition:opacity .3s ease,transform .4s var(--ease)}
+.tpo-theme-icon .sun{opacity:1;transform:rotate(0deg) scale(1)}
+.tpo-theme-icon .moon{opacity:0;transform:rotate(-70deg) scale(.45);color:var(--gold)}
+[data-theme=dark] .tpo-theme-icon .sun{opacity:0;transform:rotate(70deg) scale(.45)}
+[data-theme=dark] .tpo-theme-icon .moon{opacity:1;transform:rotate(0deg) scale(1)}
+
+/* Main 404 Card */
+.tpo-main{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:48px 24px 64px;
+}
+.lost-card{
+  width:100%;max-width:520px;
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:48px 42px;text-align:center;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:22px;
+  animation:fadeIn .6s var(--ease) both;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.postmark{
+  width:96px;height:96px;border-radius:999px;
+  border:1.5px dashed var(--gold);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:var(--gold);transform:rotate(-8deg);
+  box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px color-mix(in srgb,var(--gold) 55%,transparent);
+}
+.postmark-code{font-family:var(--font-mono);font-size:26px;font-weight:500;letter-spacing:.08em;line-height:1}
+.postmark-sub{font-family:var(--font-mono);font-size:8.5px;letter-spacing:.14em;opacity:.85}
+
+.lost-eyebrow{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;color:var(--wax);
+}
+[data-theme=dark] .lost-eyebrow{color:var(--gold)}
+.lost-title{
+  font-family:var(--font-serif);font-size:28px;font-weight:400;letter-spacing:.06em;color:var(--ink);
+  margin-top:-8px;
+}
+.lost-desc{
+  font-size:14px;line-height:1.85;color:var(--sub);max-width:360px;
+}
+.lost-divider{width:44px;height:1px;background:var(--line-strong)}
+.lost-actions{
+  width:100%;display:flex;gap:14px;justify-content:center;padding-top:4px;
+}
+.btn-ink{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:13px 26px;border-radius:6px;
+  background:var(--ink);color:var(--ink-inv);
+  font-size:14px;font-weight:500;letter-spacing:.08em;
+  transition:transform .2s var(--ease),opacity .2s ease;
+}
+.btn-ink:hover{opacity:.9;transform:translateY(-1px)}
+.btn-paper{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:13px 26px;border-radius:6px;
+  background:var(--bg);color:var(--ink);border:1px solid var(--line-strong);
+  font-size:14px;letter-spacing:.06em;
+  transition:background .2s ease,border-color .2s ease,transform .2s var(--ease);
+}
+.btn-paper:hover{background:var(--paper-soft);border-color:var(--sub);transform:translateY(-1px)}
+
+/* Footer */
+.tpo-footer{border-top:1px solid var(--line);background:var(--bg)}
+.tpo-footer-inner{
+  max-width:1360px;margin:0 auto;padding:22px 56px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-size:12px;color:var(--muted);
+}
+.footer-filings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px}
+.footer-filings a{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.footer-filings a:hover{color:var(--sub)}
+.footer-filings img{width:14px;height:14px;display:block}
+
+@media (max-width:768px){
+  .tpo-header-inner{padding:14px 18px}
+  .tpo-nav-link{display:none}
+  .tpo-theme-btn{padding:7px;width:34px;height:34px;justify-content:center}
+  .tpo-theme-btn [data-theme-label]{display:none}
+  .tpo-seal{width:26px;height:26px;font-size:12px}
+  .tpo-brand-title{font-size:16px}
+  .tpo-brand-sub{font-size:9px}
+
+  .tpo-main{padding:28px 18px 40px}
+  .lost-card{padding:36px 24px;gap:18px}
+  .lost-title{font-size:24px}
+  .lost-actions{flex-direction:column;gap:10px}
+  .btn-ink,.btn-paper{width:100%;padding:14px}
+
+  .tpo-footer-inner{padding:20px 16px;flex-direction:column;text-align:center;gap:6px}
+  .footer-filings{justify-content:center;font-size:10px;gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="paper-grain" aria-hidden="true"></div>
+<div class="page-shell">
+  <header class="tpo-header">
+    <div class="tpo-header-inner">
+      <a href="/" class="tpo-brand">
+        <span class="tpo-seal" aria-hidden="true">未</span>
+        <span>
+          <div class="tpo-brand-title">未见之信</div>
+          <div class="tpo-brand-sub">UNSEEN LETTER · EST. 2026</div>
+        </span>
+      </a>
+      <nav class="tpo-nav" aria-label="主导航">
+        <a href="/" class="tpo-nav-link">邮局大厅</a>
+        <a href="/submit" class="tpo-nav-link">提笔写信</a>
+        <a href="/query" class="tpo-nav-link">凭证查信</a>
+        <button type="button" class="tpo-theme-btn" data-theme-toggle title="切换主题" aria-label="切换主题">
+          <span class="tpo-theme-icon" aria-hidden="true">
+            <svg class="sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke-width="1.8"/><path d="M12 2.75v2.1M12 19.15v2.1M4.38 4.38l1.48 1.48M18.14 18.14l1.48 1.48M2.75 12h2.1M19.15 12h2.1M4.38 19.62l1.48-1.48M18.14 5.86l1.48-1.48" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="moon" viewBox="0 0 24 24" fill="none"><path d="M20.15 14.56A7.7 7.7 0 019.44 3.85a8.1 8.1 0 1010.71 10.71z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span data-theme-label>浅色纸面</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="tpo-main">
+    <section class="lost-card">
+      <div class="postmark" aria-hidden="true">
+        <span class="postmark-code">404</span>
+        <span class="postmark-sub">UNDELIVERED</span>
+      </div>
+      <div class="lost-eyebrow">RETURN TO SENDER · 查无此页</div>
+      <h1 class="lost-title">此页未曾寄达</h1>
+      <p class="lost-desc">您访问的页面不存在或已被移除。<br>信件或许仍在时光里穿行，但这一页已经走丢了。</p>
+      <div class="lost-divider" aria-hidden="true"></div>
+      <div class="lost-actions">
+        <a href="/" class="btn-ink">返回邮局大厅</a>
+        <a href="/submit" class="btn-paper">提笔写一封信</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tpo-footer">
+    <div class="tpo-footer-inner">
+      <p>&copy; 2026 未见之信 · Time Post Office · 记录时光，传递温暖</p>
+    </div>
+  </footer>
+</div>
+<script>
+document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',function(e){if(e.touches.length>1){e.preventDefault()}},{passive:false});
+document.addEventListener('gesturestart',function(e){e.preventDefault()});
+</script>
+</body>
+</html>

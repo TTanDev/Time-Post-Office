@@ -1,0 +1,31 @@
+# Build outputs
+target/
+*.class
+*.jar
+*.jar.original
+*.war
+*.ear
+
+# Local & production secrets (never commit)
+config/application.yml
+config/application-*.yml
+.env
+.env.*
+!.env.example
+
+# Logs & temporary files
+Log/
+logs/
+*.log
+*.tmp
+*.pid
+*.bak*
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.claude/
+.trae/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,151 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  tomcat:
+    threads:
+      max: 20
+      min-spare: 4
+    accept-count: 50
+    connection-timeout: 5000
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  application:
+    name: unseen-letter
+
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+          no-store: true
+          must-revalidate: true
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/unseen_letter?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:change_me_db_password}
+    hikari:
+      # 轻量云主机默认值，均可通过环境变量覆盖
+      maximum-pool-size: ${DB_POOL_MAX:5}
+      minimum-idle: ${DB_POOL_MIN:1}
+      connection-timeout: 5000
+      idle-timeout: 300000
+      max-lifetime: 600000
+      validation-timeout: 3000
+
+  mail:
+    host: ${MAIL_HOST:smtpdm.aliyun.com}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:noreply@example.com}
+    password: ${MAIL_PASSWORD:change_me_mail_password}
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: false
+          ssl:
+            enable: true
+            trust: ${MAIL_HOST:smtpdm.aliyun.com}
+          socketFactory:
+            class: javax.net.ssl.SSLSocketFactory
+            port: ${MAIL_PORT:465}
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.unseenletter.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+aliyun:
+  oss:
+    endpoint: ${OSS_ENDPOINT:oss-cn-hangzhou.aliyuncs.com}
+    access-key-id: ${OSS_ACCESS_KEY_ID:your_oss_access_key_id}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:your_oss_access_key_secret}
+    bucket-name: ${OSS_BUCKET_NAME:your-bucket-name}
+    host: ${OSS_HOST:https://example.com}
+    upload-endpoint: ${OSS_UPLOAD_ENDPOINT:https://your-bucket-name.oss-cn-hangzhou.aliyuncs.com}
+    dir: ${OSS_DIR:unseen/}
+    inventory:
+      enabled: ${OSS_INVENTORY_ENABLED:false}
+      destination-bucket: ${OSS_INVENTORY_BUCKET:${aliyun.oss.bucket-name}}
+      prefix: ${OSS_INVENTORY_PREFIX:inventory}
+      id: ${OSS_INVENTORY_ID:orphan-cleanup}
+      retention-hours: 72
+      max-delete: 200
+      cron: "0 30 3 * * ?"
+
+  viapi:
+    endpoint: ${VIAPI_ENDPOINT:imageaudit.cn-shanghai.aliyuncs.com}
+    region-id: ${VIAPI_REGION_ID:cn-shanghai}
+    access-key-id: ${VIAPI_ACCESS_KEY_ID:your_viapi_access_key_id}
+    access-key-secret: ${VIAPI_ACCESS_KEY_SECRET:your_viapi_access_key_secret}
+
+mail:
+  from: ${MAIL_FROM:${spring.mail.username}}
+
+admin:
+  key: ${ADMIN_KEY:change_me_admin_secret_key}
+  alert-email: ${ADMIN_ALERT_EMAIL:admin@example.com}
+  mfa:
+    # 总开关：设为 false 并重启可跳过二次验证（紧急兜底）
+    enabled: ${MFA_ENABLED:true}
+    # 二次验证临时凭证有效期（秒）
+    pending-ttl-seconds: 300
+    # 连续失败次数上限，超过后临时凭证作废
+    max-attempts: 5
+    # TOTP 时间步容忍范围（1 表示前后各 30 秒）
+    totp-window: 1
+    # 记住此设备：默认关闭
+    remember-device-enabled: false
+    remember-days: 30
+
+monitoring:
+  # 内存达到 JVM 最大堆的 85% 或审核队列达到上限时告警
+  enabled: ${MONITORING_ENABLED:true}
+  alert-email: ${MONITORING_ALERT_EMAIL:${admin.alert-email}}
+  memory-threshold-percent: ${MONITORING_MEMORY_THRESHOLD:85}
+  queue-threshold: ${MONITORING_QUEUE_THRESHOLD:200}
+  check-interval-ms: ${MONITORING_CHECK_INTERVAL:300000}
+  alert-cooldown-ms: ${MONITORING_ALERT_COOLDOWN:21600000}
+
+app:
+  letter-key-prefix: ${LETTER_KEY_PREFIX:LETTER}
+  # 前端页面目录：部署 HTML/JS 的外部静态目录，可通过 PAGES_DIR 覆盖
+  pages-dir: ${PAGES_DIR:/www/unseen_letter/pages/}
+  # 日志目录：logback 从 app.log-dir 读取
+  log-dir: ${LOG_DIR:/www/unseen_letter/Log}
+  audit-queue-capacity: ${AUDIT_QUEUE_CAPACITY:2000}
+  verify-code-expire: 300
+  verify-code-interval: 60
+  audit-delay: 2000
+  captcha:
+    app-id: ${CAPTCHA_APP_ID:your_captcha_app_id}
+    app-key: ${CAPTCHA_APP_KEY:your_captcha_app_key}
+
+site:
+  domain: ${SITE_DOMAIN:example.com}
+  icp: ${SITE_ICP:}
+  psn: ${SITE_PSN:}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:https://example.com}
+
+jasypt:
+  encryptor:
+    password: ${JASYPT_PASSWORD:}
